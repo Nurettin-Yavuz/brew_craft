@@ -1,0 +1,73 @@
+import 'package:equatable/equatable.dart';
+
+import '../../tasting_journal/models/tasting_note_model.dart';
+
+/// Haftalik aktivite grafigindeki tek bir gunluk demleme ozetini temsil eder.
+final class DailyActivity extends Equatable {
+  const DailyActivity({
+    required this.date,
+    required this.label,
+    required this.count,
+  });
+
+  /// Ilgili gunun tarih bilgisi (saat 00:00 normalize edilmis).
+  final DateTime date;
+
+  /// Gunun kisa Turkce etiketi (orn. `Pzt`).
+  final String label;
+
+  /// O gun yapilan toplam demleme sayisi.
+  final int count;
+
+  @override
+  List<Object?> get props => [date, label, count];
+}
+
+/// Kullanicinin tum tadim kayitlarindan turetilen analitik ozet modeli.
+final class AnalyticsSummaryModel extends Equatable {
+  const AnalyticsSummaryModel({
+    required this.totalBrews,
+    required this.averageRating,
+    required this.favoriteMethodName,
+    required this.originCounts,
+    required this.weeklyActivity,
+    required this.averageFlavorProfile,
+  });
+
+  /// Hic kayit olmadiginda kullanilan bos ozet.
+  const AnalyticsSummaryModel.empty()
+    : totalBrews = 0,
+      averageRating = 0.0,
+      favoriteMethodName = 'Henüz yok',
+      originCounts = const <String, int>{},
+      weeklyActivity = const <DailyActivity>[],
+      averageFlavorProfile = const FlavorProfile.balanced();
+
+  /// Toplam kaydedilen demleme sayisi.
+  final int totalBrews;
+
+  /// Tum kayitlarin ortalama puani (0.0 - 5.0).
+  final double averageRating;
+
+  /// En sik tercih edilen demleme yonteminin adi.
+  final String favoriteMethodName;
+
+  /// Mensei bazli demleme sayilari (azalan sirada).
+  final Map<String, int> originCounts;
+
+  /// Bugun dahil son 7 gunun gunluk demleme aktivitesi.
+  final List<DailyActivity> weeklyActivity;
+
+  /// Tum kayitlarin ortalama 5 boyutlu lezzet profili.
+  final FlavorProfile averageFlavorProfile;
+
+  @override
+  List<Object?> get props => [
+    totalBrews,
+    averageRating,
+    favoriteMethodName,
+    originCounts,
+    weeklyActivity,
+    averageFlavorProfile,
+  ];
+}

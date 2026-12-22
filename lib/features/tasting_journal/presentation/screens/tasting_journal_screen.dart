@@ -1,0 +1,311 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_typography.dart';
+import '../../cubit/tasting_journal_cubit.dart';
+import '../../cubit/tasting_journal_state.dart';
+import '../../models/tasting_note_model.dart';
+import '../widgets/method_filter_bar.dart';
+import '../widgets/tasting_note_card.dart';
+import 'tasting_detail_screen.dart';
+import 'tasting_editor_screen.dart';
+
+/// Nitelikli kahve tadim gunlugu ana ekrani.
+class TastingJournalScreen extends StatefulWidget {
+  const TastingJournalScreen({super.key});
+
+  @override
+  State<TastingJournalScreen> createState() => _TastingJournalScreenState();
+}
+
+class _TastingJournalScreenState extends State<TastingJournalScreen> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialQuery = context.read<TastingJournalCubit>().state.searchQuery;
+    _searchController = TextEditingController(text: initialQuery);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _openNewTasting() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const TastingEditorScreen(),
+      ),
+    );
+  }
+
+  void _openDetail(TastingNoteModel note) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TastingDetailScreen(noteId: note.id),
+      ),
+    );
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    final cubit = context.read<TastingJournalCubit>();
+    cubit.updateSearchQuery('');
+    cubit.selectMethodFilter(null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _openNewTasting,
+        backgroundColor: AppColors.terracotta,
+        foregroundColor: AppColors.surface,
+        elevation: 2,
+        icon: const Icon(Icons.add_rounded),
+        label: const Text('Yeni Tadım'),
+      ),
+      body: SafeArea(
+        child: BlocBuilder<TastingJournalCubit, TastingJournalState>(
+          builder: (context, state) {
+            final filteredNotes = state.filteredNotes;
+            final hasActiveFilter =
+                state.searchQuery.trim().isNotEmpty ||
+                (state.selectedMethodId != null &&
+                    state.selectedMethodId?.isNotEmpty == true);
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'KAHVE ARŞİVİ',
+                        style: AppTypography.labelMedium,
+                      ),
+                      const SizedBox(height: 4),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Tadım Günlüğü',
+                              style: AppTypography.displayLarge,
+                            ),
+                          ),
+                          Text(
+                            '${state.notes.length} kayıt',
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: AppColors.muted,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      TextField(
+                        controller: _searchController,
+                        onChanged: (value) {
+                          context
+                              .read<TastingJournalCubit>()
+                              .updateSearchQuery(value);
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Çekirdek, kavurucu veya menşei ara...',
+                          prefixIcon: const Icon(
+                            Icons.search_rounded,
+                            color: AppColors.muted,
+                          ),
+                          suffixIcon: state.searchQuery.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(
+                                    Icons.close_rounded,
+                                    color: AppColors.muted,
+                                  ),
+                                  tooltip: 'Aramayı temizle',
+                                  onPressed: () {
+                                    _searchController.clear();
+                                    context
+                                        .read<TastingJournalCubit>()
+                                        .updateSearchQuery('');
+                                  },
+                                )
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                MethodFilterBar(
+                  selectedMethodId: state.selectedMethodId,
+                  onSelected: (methodId) {
+                    context
+                        .read<TastingJournalCubit>()
+                        .selectMethodFilter(methodId);
+                  },
+                ),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: switch (state.status) {
+                    JournalStatus.initial || JournalStatus.loading =>
+                      const Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.terracotta,
+                        ),
+                      ),
+                    JournalStatus.error => _JournalErrorView(
+                      message:
+                          state.errorMessage ??
+                          'Tadım kayıtları yüklenirken bir hata oluştu.',
+                      onRetry: () =>
+                          context.read<TastingJournalCubit>().loadNotes(),
+                    ),
+                    JournalStatus.loaded when filteredNotes.isEmpty =>
+                      _JournalEmptyView(
+                        hasActiveFilter: hasActiveFilter,
+                        onClearFilters: _clearFilters,
+                        onAddFirst: _openNewTasting,
+                      ),
+                    JournalStatus.loaded => ListView.separated(
+                      padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+                      itemCount: filteredNotes.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final note = filteredNotes[index];
+                        return TastingNoteCard(
+                          note: note,
+                          onTap: () => _openDetail(note),
+                        );
+                      },
+                    ),
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _JournalEmptyView extends StatelessWidget {
+  const _JournalEmptyView({
+    required this.hasActiveFilter,
+    required this.onClearFilters,
+    required this.onAddFirst,
+  });
+
+  final bool hasActiveFilter;
+  final VoidCallback onClearFilters;
+  final VoidCallback onAddFirst;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceSecondary,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                hasActiveFilter
+                    ? Icons.search_off_rounded
+                    : Icons.menu_book_rounded,
+                size: 30,
+                color: AppColors.terracotta,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              hasActiveFilter
+                  ? 'Eşleşen tadım kaydı yok'
+                  : 'Henüz tadım kaydı eklenmedi',
+              style: AppTypography.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              hasActiveFilter
+                  ? 'Farklı bir arama kelimesi deneyin veya aktif demleme '
+                        'filtresini temizleyin.'
+                  : 'İlk nitelikli kahve demlemenizi kaydederek kişisel '
+                        'lezzet arşivinizi oluşturmaya başlayın.',
+              style: AppTypography.bodyMedium.copyWith(color: AppColors.muted),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            if (hasActiveFilter)
+              OutlinedButton.icon(
+                onPressed: onClearFilters,
+                icon: const Icon(Icons.filter_alt_off_rounded),
+                label: const Text('Filtreleri Temizle'),
+              )
+            else
+              FilledButton.icon(
+                onPressed: onAddFirst,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text('İlk Tadımı Ekle'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _JournalErrorView extends StatelessWidget {
+  const _JournalErrorView({
+    required this.message,
+    required this.onRetry,
+  });
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 40,
+              color: AppColors.danger,
+            ),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              style: AppTypography.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Tekrar Dene'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
