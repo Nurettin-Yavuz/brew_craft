@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -23,7 +24,13 @@ class RatioCalculatorCard extends StatelessWidget {
           totalWaterMl: state.totalWaterMl,
         );
 
-        final gramStep = 1.0;
+        final presets = _presetsForMethod(
+          methodId: method.id,
+          minGrams: method.minCoffeeGrams,
+          maxGrams: method.maxCoffeeGrams,
+        );
+
+        const gramStep = 1.0;
         final gramDivisions =
             ((method.maxCoffeeGrams - method.minCoffeeGrams) / gramStep)
                 .round();
@@ -95,6 +102,38 @@ class RatioCalculatorCard extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+              Text(
+                'HIZLI PORSİYON',
+                style: AppTypography.labelMedium,
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: List<Widget>.generate(presets.length, (index) {
+                  final preset = presets[index];
+                  final isSelected =
+                      state.coffeeGrams.round() == preset.grams.round();
+
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        right: index == presets.length - 1 ? 0 : 8,
+                      ),
+                      child: _PortionPresetPill(
+                        label: preset.label,
+                        grams: preset.grams,
+                        isSelected: isSelected,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          context.read<BrewTimerCubit>().setCoffeeGrams(
+                            preset.grams,
+                          );
+                        },
+                      ),
+                    ),
+                  );
+                }),
+              ),
               const SizedBox(height: 18),
               _SliderRow(
                 label: 'KAHVE GRAMAJI',
@@ -130,6 +169,33 @@ class RatioCalculatorCard extends StatelessWidget {
     );
   }
 
+  static List<_PortionPreset> _presetsForMethod({
+    required String methodId,
+    required double minGrams,
+    required double maxGrams,
+  }) {
+    final raw = methodId == 'espresso'
+        ? const <_PortionPreset>[
+            _PortionPreset(label: 'Tek Shot', grams: 9),
+            _PortionPreset(label: 'Çift Shot', grams: 18),
+            _PortionPreset(label: 'Lungo', grams: 20),
+          ]
+        : const <_PortionPreset>[
+            _PortionPreset(label: '1 Fincan', grams: 15),
+            _PortionPreset(label: '2 Fincan', grams: 30),
+            _PortionPreset(label: 'Karaf', grams: 45),
+          ];
+
+    return raw
+        .map(
+          (preset) => _PortionPreset(
+            label: preset.label,
+            grams: preset.grams.clamp(minGrams, maxGrams).roundToDouble(),
+          ),
+        )
+        .toList(growable: false);
+  }
+
   static String _formatPortion({
     required String methodId,
     required double totalWaterMl,
@@ -147,6 +213,96 @@ class RatioCalculatorCard extends StatelessWidget {
         ? '${rounded.toInt()}'
         : rounded.toStringAsFixed(1);
     return '~$formatted fincan';
+  }
+}
+
+final class _PortionPreset {
+  const _PortionPreset({
+    required this.label,
+    required this.grams,
+  });
+
+  final String label;
+  final double grams;
+}
+
+class _PortionPresetPill extends StatelessWidget {
+  const _PortionPresetPill({
+    required this.label,
+    required this.grams,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final double grams;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        splashColor: AppColors.terracotta.withValues(alpha: 0.10),
+        highlightColor: AppColors.terracotta.withValues(alpha: 0.05),
+        child: AnimatedContainer(
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? AppColors.terracottaSoft
+                : AppColors.surfaceSecondary,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected
+                  ? AppColors.terracotta.withValues(alpha: 0.65)
+                  : AppColors.border,
+              width: isSelected ? 1.0 : 0.7,
+            ),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppTypography.bodyMedium.copyWith(
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                  color: isSelected
+                      ? AppColors.terracotta
+                      : AppColors.espresso,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '${grams.round()} g',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTypography.labelMedium.copyWith(
+                  fontSize: 10.5,
+                  letterSpacing: 0.4,
+                  color: isSelected ? AppColors.terracotta : AppColors.muted,
+                  fontFeatures: const <FontFeature>[
+                    FontFeature.tabularFigures(),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

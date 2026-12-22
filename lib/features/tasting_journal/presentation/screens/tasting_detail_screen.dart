@@ -139,6 +139,22 @@ class TastingDetailScreen extends StatelessWidget {
             title: const Text('Tadım Detayı'),
             actions: [
               IconButton(
+                icon: Icon(
+                  note.isFavorite
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: note.isFavorite
+                      ? AppColors.terracotta
+                      : AppColors.muted,
+                ),
+                tooltip: note.isFavorite
+                    ? 'Favorilerden çıkar'
+                    : 'Favorilere ekle',
+                onPressed: () {
+                  context.read<TastingJournalCubit>().toggleFavorite(note.id);
+                },
+              ),
+              IconButton(
                 icon: const Icon(Icons.edit_rounded),
                 tooltip: 'Düzenle',
                 onPressed: () => _openEditor(context, note),
@@ -305,6 +321,56 @@ class TastingDetailScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  if (note.flavorTags.isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    SurfaceCard(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'TAT NOTALARI',
+                            style: AppTypography.labelMedium,
+                          ),
+                          const SizedBox(height: 12),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: note.flavorTags
+                                .map(
+                                  (tag) => Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.terracotta.withValues(
+                                        alpha: 0.1,
+                                      ),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: AppColors.terracotta.withValues(
+                                          alpha: 0.25,
+                                        ),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      tag,
+                                      style: AppTypography.bodyMedium.copyWith(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.terracotta,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                                .toList(growable: false),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 16),
                   SurfaceCard(
                     padding: const EdgeInsets.all(20),

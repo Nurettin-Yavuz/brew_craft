@@ -65,6 +65,34 @@ final class TastingJournalCubit extends Cubit<TastingJournalState> {
     await _persistNotes(updatedList);
   }
 
+  /// Verilen [id] degerine sahip tadim kaydinin favori durumunu degistirir.
+  Future<void> toggleFavorite(String id) async {
+    var found = false;
+    final updatedList = state.notes
+        .map((note) {
+          if (note.id != id) {
+            return note;
+          }
+          found = true;
+          return note.copyWith(isFavorite: !note.isFavorite);
+        })
+        .toList(growable: false);
+    if (!found) {
+      return;
+    }
+    await _persistNotes(updatedList);
+  }
+
+  /// Sadece favori tadim kayitlarini gosterme filtresini acip kapatir.
+  void toggleFavoritesOnly() {
+    emit(state.copyWith(favoritesOnly: !state.favoritesOnly));
+  }
+
+  /// Tadim gunlugu siralama secenegini gunceller.
+  void setSortOption(JournalSortOption option) {
+    emit(state.copyWith(sortOption: option));
+  }
+
   /// Metin arama sorgusunu gunceller.
   void updateSearchQuery(String query) {
     emit(state.copyWith(searchQuery: query));

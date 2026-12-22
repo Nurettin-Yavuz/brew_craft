@@ -47,6 +47,9 @@ final class AnalyticsCubit extends Cubit<AnalyticsState> {
     var sweetnessSum = 0.0;
     var aromaSum = 0.0;
     var aftertasteSum = 0.0;
+    var totalCoffeeGrams = 0.0;
+    var totalWaterMlSum = 0.0;
+    var favoriteCount = 0;
 
     final methodCounts = <String, int>{};
     final rawOriginCounts = <String, int>{};
@@ -58,6 +61,11 @@ final class AnalyticsCubit extends Cubit<AnalyticsState> {
       sweetnessSum += note.flavorProfile.sweetness;
       aromaSum += note.flavorProfile.aroma;
       aftertasteSum += note.flavorProfile.aftertaste;
+      totalCoffeeGrams += note.coffeeGrams;
+      totalWaterMlSum += note.waterMl;
+      if (note.isFavorite) {
+        favoriteCount++;
+      }
 
       final methodName = note.methodName.trim();
       if (methodName.isNotEmpty) {
@@ -87,6 +95,10 @@ final class AnalyticsCubit extends Cubit<AnalyticsState> {
         aroma: aromaSum / count,
         aftertaste: aftertasteSum / count,
       ),
+      totalCoffeeGrams: totalCoffeeGrams,
+      totalWaterMl: totalWaterMlSum.round(),
+      estimatedCaffeineMg: (totalCoffeeGrams * 12).round(),
+      favoriteCount: favoriteCount,
     );
   }
 

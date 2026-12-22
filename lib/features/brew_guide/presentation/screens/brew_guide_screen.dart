@@ -5,6 +5,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../tasting_journal/presentation/screens/tasting_editor_screen.dart';
 import '../../cubit/brew_timer_cubit.dart';
 import '../../cubit/brew_timer_state.dart';
 import '../../data/brew_method_catalog.dart';
@@ -12,6 +13,7 @@ import '../../models/brew_method_model.dart';
 import '../widgets/brew_method_card.dart';
 import '../widgets/brew_step_timeline.dart';
 import '../widgets/ratio_calculator_card.dart';
+import '../widgets/roast_water_tips_card.dart';
 import 'brew_session_screen.dart';
 
 /// Nitelikli kahve demleme yöntemlerini, oran hesaplayıcıyı ve tarif adımlarını
@@ -82,6 +84,8 @@ class BrewGuideScreen extends StatelessWidget {
                   _SelectedMethodSummary(method: selectedMethod),
                   const SizedBox(height: 20),
                   const RatioCalculatorCard(),
+                  const SizedBox(height: 20),
+                  const RoastWaterTipsCard(),
                   const SizedBox(height: 24),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -117,7 +121,22 @@ class BrewGuideScreen extends StatelessWidget {
                           MaterialPageRoute<void>(
                             builder: (_) => BlocProvider<BrewTimerCubit>.value(
                               value: cubit,
-                              child: const BrewSessionScreen(),
+                              child: BrewSessionScreen(
+                                onLogTasting: (sessionContext, timerState) {
+                                  Navigator.of(sessionContext).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => TastingEditorScreen(
+                                        prefilledMethodId:
+                                            timerState.selectedMethod.id,
+                                        prefilledCoffeeGrams:
+                                            timerState.coffeeGrams,
+                                        prefilledWaterMl:
+                                            timerState.totalWaterMl.round(),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
                             ),
                           ),
                         );

@@ -32,6 +32,10 @@ final class AnalyticsSummaryModel extends Equatable {
     required this.originCounts,
     required this.weeklyActivity,
     required this.averageFlavorProfile,
+    this.totalCoffeeGrams = 0,
+    this.totalWaterMl = 0,
+    this.estimatedCaffeineMg = 0,
+    this.favoriteCount = 0,
   });
 
   /// Hic kayit olmadiginda kullanilan bos ozet.
@@ -41,7 +45,11 @@ final class AnalyticsSummaryModel extends Equatable {
       favoriteMethodName = 'Henüz yok',
       originCounts = const <String, int>{},
       weeklyActivity = const <DailyActivity>[],
-      averageFlavorProfile = const FlavorProfile.balanced();
+      averageFlavorProfile = const FlavorProfile.balanced(),
+      totalCoffeeGrams = 0,
+      totalWaterMl = 0,
+      estimatedCaffeineMg = 0,
+      favoriteCount = 0;
 
   /// Toplam kaydedilen demleme sayisi.
   final int totalBrews;
@@ -61,6 +69,18 @@ final class AnalyticsSummaryModel extends Equatable {
   /// Tum kayitlarin ortalama 5 boyutlu lezzet profili.
   final FlavorProfile averageFlavorProfile;
 
+  /// Tum demlemelerde kullanilan toplam kahve miktari (gram).
+  final double totalCoffeeGrams;
+
+  /// Tum demlemelerde kullanilan toplam su miktari (ml).
+  final int totalWaterMl;
+
+  /// Kullanilan kahve gramajina gore tahmini toplam kafein miktari (mg).
+  final int estimatedCaffeineMg;
+
+  /// Favori olarak isaretlenen toplam tadim kaydi sayisi.
+  final int favoriteCount;
+
   @override
   List<Object?> get props => [
     totalBrews,
@@ -69,5 +89,9 @@ final class AnalyticsSummaryModel extends Equatable {
     originCounts,
     weeklyActivity,
     averageFlavorProfile,
+    totalCoffeeGrams,
+    totalWaterMl,
+    estimatedCaffeineMg,
+    favoriteCount,
   ];
 }

@@ -12,10 +12,12 @@ class TastingNoteCard extends StatelessWidget {
     super.key,
     required this.note,
     required this.onTap,
+    this.onToggleFavorite,
   });
 
   final TastingNoteModel note;
   final VoidCallback onTap;
+  final VoidCallback? onToggleFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -24,6 +26,8 @@ class TastingNoteCard extends StatelessWidget {
       if (note.origin.trim().isNotEmpty) note.origin.trim(),
     ];
     final subtitle = subtitleParts.join(' · ');
+    final visibleTags = note.flavorTags.take(3).toList(growable: false);
+    final overflowTagCount = note.flavorTags.length - visibleTags.length;
 
     return SurfaceCard(
       onTap: onTap,
@@ -58,8 +62,32 @@ class TastingNoteCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 8),
               _RatingBadge(rating: note.rating),
+              if (onToggleFavorite != null) ...[
+                const SizedBox(width: 4),
+                IconButton(
+                  onPressed: onToggleFavorite,
+                  visualDensity: VisualDensity.compact,
+                  constraints: const BoxConstraints(
+                    minWidth: 34,
+                    minHeight: 34,
+                  ),
+                  padding: EdgeInsets.zero,
+                  tooltip: note.isFavorite
+                      ? 'Favorilerden çıkar'
+                      : 'Favorilere ekle',
+                  icon: Icon(
+                    note.isFavorite
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    size: 20,
+                    color: note.isFavorite
+                        ? AppColors.terracotta
+                        : AppColors.muted,
+                  ),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 12),
@@ -90,6 +118,21 @@ class TastingNoteCard extends StatelessWidget {
               ),
             ],
           ),
+          if (visibleTags.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final tag in visibleTags) _FlavorTagPill(label: tag),
+                if (overflowTagCount > 0)
+                  _FlavorTagPill(
+                    label: '+$overflowTagCount',
+                    isOverflow: true,
+                  ),
+              ],
+            ),
+          ],
           if (note.notes.trim().isNotEmpty) ...[
             const SizedBox(height: 10),
             Text(
@@ -102,6 +145,44 @@ class TastingNoteCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _FlavorTagPill extends StatelessWidget {
+  const _FlavorTagPill({
+    required this.label,
+    this.isOverflow = false,
+  });
+
+  final String label;
+  final bool isOverflow;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: isOverflow
+            ? AppColors.terracotta.withValues(alpha: 0.12)
+            : AppColors.surfaceSecondary,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: isOverflow
+              ? AppColors.terracotta.withValues(alpha: 0.25)
+              : AppColors.border,
+          width: 0.8,
+        ),
+      ),
+      child: Text(
+        label,
+        style: AppTypography.labelMedium.copyWith(
+          fontSize: 11,
+          letterSpacing: 0.1,
+          fontWeight: FontWeight.w600,
+          color: isOverflow ? AppColors.terracotta : AppColors.roast,
+        ),
       ),
     );
   }

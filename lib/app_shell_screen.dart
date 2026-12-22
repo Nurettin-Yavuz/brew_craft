@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'core/theme/app_colors.dart';
 import 'features/analytics/presentation/screens/analytics_screen.dart';
+import 'features/bean_inventory/presentation/screens/bean_inventory_screen.dart';
 import 'features/brew_guide/presentation/screens/brew_guide_screen.dart';
 import 'features/tasting_journal/presentation/screens/tasting_journal_screen.dart';
 
-/// BrewCraft 3 sekmeli ana uygulama kabugu.
+/// BrewCraft 4 sekmeli ana uygulama kabugu.
 class AppShellScreen extends StatefulWidget {
   const AppShellScreen({super.key});
 
@@ -18,6 +19,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
 
   static const List<Widget> _screens = <Widget>[
     BrewGuideScreen(),
+    BeanInventoryScreen(),
     TastingJournalScreen(),
     AnalyticsScreen(),
   ];
@@ -43,17 +45,22 @@ class _AppShellScreenState extends State<AppShellScreen> {
           },
           destinations: const <NavigationDestination>[
             NavigationDestination(
-              icon: Icon(Icons.coffee_maker_rounded),
+              icon: Icon(Icons.coffee_maker_outlined),
               selectedIcon: Icon(Icons.coffee_maker_rounded),
               label: 'Rehber',
             ),
             NavigationDestination(
-              icon: Icon(Icons.menu_book_rounded),
+              icon: Icon(Icons.inventory_2_outlined),
+              selectedIcon: Icon(Icons.inventory_2_rounded),
+              label: 'Kiler',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.menu_book_outlined),
               selectedIcon: Icon(Icons.menu_book_rounded),
               label: 'Günlük',
             ),
             NavigationDestination(
-              icon: Icon(Icons.insights_rounded),
+              icon: Icon(Icons.insights_outlined),
               selectedIcon: Icon(Icons.insights_rounded),
               label: 'Analiz',
             ),

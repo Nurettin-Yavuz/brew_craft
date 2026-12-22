@@ -160,6 +160,113 @@ void main() {
       expect(cubit.state.filteredNotes.length, 4);
     });
 
+    test('toggleFavorite ve toggleFavoritesOnly favori durumunu ve filtresini yönetir', () async {
+      await initWithMockPrefs();
+      await cubit.loadNotes();
+
+      final targetNote = cubit.state.notes.first;
+      final initialFavorite = targetNote.isFavorite;
+
+      await cubit.toggleFavorite(targetNote.id);
+      final toggledNote = cubit.state.notes.firstWhere(
+        (n) => n.id == targetNote.id,
+      );
+      expect(toggledNote.isFavorite, !initialFavorite);
+
+      // Kalıcılık kontrolü
+      final prefs = await SharedPreferences.getInstance();
+      final reloadedCubit = TastingJournalCubit(
+        repository: TastingJournalRepository(sharedPreferences: prefs),
+      );
+      await reloadedCubit.loadNotes();
+      final persistedNote = reloadedCubit.state.notes.firstWhere(
+        (n) => n.id == targetNote.id,
+      );
+      expect(persistedNote.isFavorite, !initialFavorite);
+
+      // Tüm favorileri temizle ve yalnızca 1 tanesini favori yap
+      for (final note in reloadedCubit.state.notes) {
+        if (note.isFavorite) {
+          await reloadedCubit.toggleFavorite(note.id);
+        }
+      }
+      await reloadedCubit.toggleFavorite(targetNote.id);
+
+      expect(reloadedCubit.state.favoritesOnly, isFalse);
+      reloadedCubit.toggleFavoritesOnly();
+      expect(reloadedCubit.state.favoritesOnly, isTrue);
+      expect(reloadedCubit.state.filteredNotes.length, 1);
+      expect(reloadedCubit.state.filteredNotes.first.id, targetNote.id);
+
+      // Var olmayan id ile toggleFavorite çağrısı listeyi bozmaz
+      await reloadedCubit.toggleFavorite('olmayan_id');
+      expect(reloadedCubit.state.filteredNotes.length, 1);
+
+      reloadedCubit.toggleFavoritesOnly();
+      expect(reloadedCubit.state.favoritesOnly, isFalse);
+      expect(reloadedCubit.state.filteredNotes.length, 4);
+
+      await reloadedCubit.close();
+    });
+
+    test('setSortOption kayıtları highestRated, lowestRated ve newest olarak sıralar', () async {
+      await initWithMockPrefs(<String, Object>{
+        TastingJournalRepository.seededStorageKey: true,
+        TastingJournalRepository.notesStorageKey: '',
+      });
+      await cubit.loadNotes();
+
+      await cubit.addNote(
+        createSampleNote(
+          id: 'n_old_high',
+          rating: 4.9,
+          brewDate: DateTime(2026, 5, 1, 10, 0),
+        ),
+      );
+      await cubit.addNote(
+        createSampleNote(
+          id: 'n_mid_low',
+          rating: 3.2,
+          brewDate: DateTime(2026, 5, 5, 10, 0),
+        ),
+      );
+      await cubit.addNote(
+        createSampleNote(
+          id: 'n_new_mid',
+          rating: 4.1,
+          brewDate: DateTime(2026, 5, 10, 10, 0),
+        ),
+      );
+
+      // Varsayılan: newest
+      expect(cubit.state.sortOption, JournalSortOption.newest);
+      expect(
+        cubit.state.filteredNotes.map((n) => n.id).toList(),
+        <String>['n_new_mid', 'n_mid_low', 'n_old_high'],
+      );
+
+      // highestRated
+      cubit.setSortOption(JournalSortOption.highestRated);
+      expect(
+        cubit.state.filteredNotes.map((n) => n.id).toList(),
+        <String>['n_old_high', 'n_new_mid', 'n_mid_low'],
+      );
+
+      // lowestRated
+      cubit.setSortOption(JournalSortOption.lowestRated);
+      expect(
+        cubit.state.filteredNotes.map((n) => n.id).toList(),
+        <String>['n_mid_low', 'n_new_mid', 'n_old_high'],
+      );
+
+      // Tekrar newest
+      cubit.setSortOption(JournalSortOption.newest);
+      expect(
+        cubit.state.filteredNotes.map((n) => n.id).toList(),
+        <String>['n_new_mid', 'n_mid_low', 'n_old_high'],
+      );
+    });
+
     test('bozuk JSON depolama verisinde error durumuna geçer', () async {
       await initWithMockPrefs(<String, Object>{
         TastingJournalRepository.seededStorageKey: true,

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -14,11 +15,30 @@ import '../widgets/brew_step_timeline.dart';
 
 /// Tam ekran odaklanmış canlı demleme oturumu ve zamanlayıcı ekranı.
 class BrewSessionScreen extends StatelessWidget {
-  const BrewSessionScreen({super.key});
+  const BrewSessionScreen({
+    super.key,
+    this.onLogTasting,
+  });
+
+  /// Demleme tamamlandığında kullanıcıyı tadım günlüğü kaydına yönlendiren
+  /// opsiyonel geri çağırım.
+  final void Function(BuildContext context, BrewTimerState state)? onLogTasting;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocListener<BrewTimerCubit, BrewTimerState>(
+      listenWhen: (previous, current) =>
+          previous.activeStepIndex != current.activeStepIndex ||
+          (current.status == TimerStatus.completed &&
+              previous.status != TimerStatus.completed),
+      listener: (context, state) {
+        if (state.status == TimerStatus.completed) {
+          HapticFeedback.heavyImpact();
+        } else {
+          HapticFeedback.mediumImpact();
+        }
+      },
+      child: Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.background,
@@ -55,6 +75,26 @@ class BrewSessionScreen extends StatelessWidget {
             );
           },
         ),
+        actions: [
+          if (onLogTasting != null)
+            BlocBuilder<BrewTimerCubit, BrewTimerState>(
+              buildWhen: (previous, current) =>
+                  previous.status != current.status,
+              builder: (context, state) {
+                if (state.status != TimerStatus.completed) {
+                  return const SizedBox.shrink();
+                }
+                return IconButton(
+                  onPressed: () => onLogTasting!(context, state),
+                  icon: const Icon(
+                    Icons.bookmark_add_rounded,
+                    color: AppColors.terracotta,
+                  ),
+                  tooltip: 'Tadım Günlüğüne Kaydet',
+                );
+              },
+            ),
+        ],
       ),
       body: SafeArea(
         child: BlocBuilder<BrewTimerCubit, BrewTimerState>(
@@ -167,6 +207,9 @@ class BrewSessionScreen extends StatelessWidget {
                       methodName: method.name,
                       totalWaterMl: state.totalWaterMl.round(),
                       onNewBrew: () => context.read<BrewTimerCubit>().reset(),
+                      onLogTasting: onLogTasting != null
+                          ? () => onLogTasting!(context, state)
+                          : null,
                     )
                   else
                     _ActiveInstructionCard(
@@ -200,6 +243,7 @@ class BrewSessionScreen extends StatelessWidget {
           },
         ),
       ),
+    ),
     );
   }
 }
@@ -289,11 +333,13 @@ class _CompletedBanner extends StatelessWidget {
     required this.methodName,
     required this.totalWaterMl,
     required this.onNewBrew,
+    this.onLogTasting,
   });
 
   final String methodName;
   final int totalWaterMl;
   final VoidCallback onNewBrew;
+  final VoidCallback? onLogTasting;
 
   @override
   Widget build(BuildContext context) {
@@ -336,6 +382,25 @@ class _CompletedBanner extends StatelessWidget {
             style: AppTypography.bodyLarge,
           ),
           const SizedBox(height: 14),
+          if (onLogTasting != null) ...[
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onLogTasting,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.terracotta,
+                  foregroundColor: AppColors.surface,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.edit_note_rounded, size: 20),
+                label: const Text('Tadım Günlüğüne Kaydet'),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(

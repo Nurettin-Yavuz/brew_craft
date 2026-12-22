@@ -10,6 +10,7 @@ import '../../../../core/widgets/surface_card.dart';
 import '../../cubit/analytics_cubit.dart';
 import '../../cubit/analytics_state.dart';
 import '../../models/analytics_summary_model.dart';
+import '../widgets/extraction_compass_card.dart';
 import '../widgets/metric_tile.dart';
 import '../widgets/origin_distribution_card.dart';
 import '../widgets/weekly_activity_card.dart';
@@ -50,10 +51,14 @@ class AnalyticsScreen extends StatelessWidget {
                     style: AppTypography.bodyLarge,
                   ),
                   const SizedBox(height: 22),
-                  if (summary.totalBrews == 0)
-                    const _EmptyAnalyticsCard()
-                  else ...[
+                  if (summary.totalBrews == 0) ...[
+                    const _EmptyAnalyticsCard(),
+                    const SizedBox(height: 16),
+                    const ExtractionCompassCard(),
+                  ] else ...[
                     _KpiGrid(summary: summary),
+                    const SizedBox(height: 16),
+                    _ConsumptionSummaryCard(summary: summary),
                     const SizedBox(height: 16),
                     WeeklyActivityCard(activities: summary.weeklyActivity),
                     const SizedBox(height: 16),
@@ -63,6 +68,8 @@ class AnalyticsScreen extends StatelessWidget {
                       originCounts: summary.originCounts,
                       totalBrews: summary.totalBrews,
                     ),
+                    const SizedBox(height: 16),
+                    const ExtractionCompassCard(),
                   ],
                 ],
               ),
@@ -132,6 +139,138 @@ class _KpiGrid extends StatelessWidget {
               .toList(growable: false),
         );
       },
+    );
+  }
+}
+
+class _ConsumptionSummaryCard extends StatelessWidget {
+  const _ConsumptionSummaryCard({required this.summary});
+
+  final AnalyticsSummaryModel summary;
+
+  String _formatGrams(double grams) {
+    if (grams == grams.truncateToDouble()) {
+      return grams.toInt().toString();
+    }
+    return grams.toStringAsFixed(1);
+  }
+
+  String _formatWater(int waterMl) {
+    if (waterMl >= 1000) {
+      return '${(waterMl / 1000).toStringAsFixed(2)} L';
+    }
+    return '$waterMl ml';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = <({IconData icon, Color color, String label, String value})>[
+      (
+        icon: Icons.grain_rounded,
+        color: AppColors.terracotta,
+        label: 'Toplam Çekirdek',
+        value: '${_formatGrams(summary.totalCoffeeGrams)} g',
+      ),
+      (
+        icon: Icons.water_drop_rounded,
+        color: AppColors.sage,
+        label: 'Toplam Su',
+        value: _formatWater(summary.totalWaterMl),
+      ),
+      (
+        icon: Icons.bolt_rounded,
+        color: AppColors.amber,
+        label: 'Tahmini Kafein',
+        value: '${summary.estimatedCaffeineMg} mg',
+      ),
+      (
+        icon: Icons.favorite_rounded,
+        color: AppColors.danger,
+        label: 'Favori Tadım',
+        value: '${summary.favoriteCount}',
+      ),
+    ];
+
+    return SurfaceCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'TÜKETİM ÖZETİ',
+            style: AppTypography.labelMedium.copyWith(
+              color: AppColors.terracotta,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Kümülatif Kahve Hacmi',
+            style: AppTypography.titleLarge,
+          ),
+          const SizedBox(height: 14),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final columns = constraints.maxWidth >= 600 ? 4 : 2;
+              const spacing = 10.0;
+              final itemWidth =
+                  (constraints.maxWidth - spacing * (columns - 1)) / columns;
+
+              return Wrap(
+                spacing: spacing,
+                runSpacing: spacing,
+                children: items.map((item) {
+                  return Container(
+                    width: itemWidth,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceSecondary,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: AppColors.border, width: 0.7),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Icon(item.icon, size: 15, color: item.color),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                item.label,
+                                style: AppTypography.bodyMedium.copyWith(
+                                  fontSize: 12,
+                                  color: AppColors.muted,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            item.value,
+                            style: AppTypography.titleLarge.copyWith(
+                              fontFeatures: const <FontFeature>[
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
+                            maxLines: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(growable: false),
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }

@@ -37,6 +37,10 @@ void main() {
       expect(analyticsCubit.state.summary.averageRating, 0.0);
       expect(analyticsCubit.state.summary.favoriteMethodName, 'Henüz yok');
       expect(analyticsCubit.state.summary.originCounts, isEmpty);
+      expect(analyticsCubit.state.summary.totalCoffeeGrams, 0.0);
+      expect(analyticsCubit.state.summary.totalWaterMl, 0);
+      expect(analyticsCubit.state.summary.estimatedCaffeineMg, 0);
+      expect(analyticsCubit.state.summary.favoriteCount, 0);
       expect(analyticsCubit.state.summary.weeklyActivity.length, 7);
       expect(
         analyticsCubit.state.summary.weeklyActivity.every((d) => d.count == 0),
@@ -164,5 +168,99 @@ void main() {
       expect(summary.averageRating, closeTo(4.5, 0.001));
       expect(summary.originCounts, <String, int>{'Etiyopya': 2});
     });
+
+    test(
+      'totalCoffeeGrams, totalWaterMl, estimatedCaffeineMg ve favoriteCount metriklerini doğru hesaplar',
+      () async {
+        await initCubits(seeded: false);
+        await journalCubit.loadNotes();
+        await Future<void>.delayed(Duration.zero);
+
+        final today = DateTime.now();
+
+        await journalCubit.addNote(
+          TastingNoteModel(
+            id: 'c1',
+            beanName: 'Etiyopya Guji',
+            roaster: 'Roaster A',
+            origin: 'Etiyopya',
+            methodId: 'v60',
+            methodName: 'Hario V60',
+            rating: 4.5,
+            coffeeGrams: 15.5,
+            waterMl: 250.0,
+            brewDate: today,
+            isFavorite: true,
+            notes: 'Parlak asidite',
+            flavorProfile: const FlavorProfile.balanced(),
+          ),
+        );
+        await journalCubit.addNote(
+          TastingNoteModel(
+            id: 'c2',
+            beanName: 'Kolombiya Huila',
+            roaster: 'Roaster B',
+            origin: 'Kolombiya',
+            methodId: 'chemex',
+            methodName: 'Chemex',
+            rating: 4.2,
+            coffeeGrams: 30.0,
+            waterMl: 500.0,
+            brewDate: today,
+            isFavorite: false,
+            notes: 'Dengeli gövde',
+            flavorProfile: const FlavorProfile.balanced(),
+          ),
+        );
+        await journalCubit.addNote(
+          TastingNoteModel(
+            id: 'c3',
+            beanName: 'Kenya AA',
+            roaster: 'Roaster C',
+            origin: 'Kenya',
+            methodId: 'aeropress',
+            methodName: 'AeroPress',
+            rating: 4.8,
+            coffeeGrams: 18.0,
+            waterMl: 270.4,
+            brewDate: today,
+            isFavorite: true,
+            notes: 'Tatlı bitiş',
+            flavorProfile: const FlavorProfile.balanced(),
+          ),
+        );
+
+        await Future<void>.delayed(Duration.zero);
+
+        var summary = analyticsCubit.state.summary;
+        // Toplam kahve: 15.5 + 30.0 + 18.0 = 63.5g
+        expect(summary.totalCoffeeGrams, closeTo(63.5, 0.001));
+        // Toplam su: (250.0 + 500.0 + 270.4).round() = 1020 ml
+        expect(summary.totalWaterMl, 1020);
+        // Tahmini kafein: (63.5 * 12).round() = 762 mg
+        expect(summary.estimatedCaffeineMg, 762);
+        // Favori sayısı: 2
+        expect(summary.favoriteCount, 2);
+
+        // Favori durumunu değiştirince favoriteCount canlı güncellenir.
+        await journalCubit.toggleFavorite('c2');
+        await Future<void>.delayed(Duration.zero);
+        expect(analyticsCubit.state.summary.favoriteCount, 3);
+
+        // Bir favori kaydı silinince tüm tüketim metrikleri güncellenir.
+        await journalCubit.deleteNote('c1');
+        await Future<void>.delayed(Duration.zero);
+
+        summary = analyticsCubit.state.summary;
+        // Kalan kahve: 30.0 + 18.0 = 48.0g
+        expect(summary.totalCoffeeGrams, closeTo(48.0, 0.001));
+        // Kalan su: (500.0 + 270.4).round() = 770 ml
+        expect(summary.totalWaterMl, 770);
+        // Kalan kafein: (48.0 * 12).round() = 576 mg
+        expect(summary.estimatedCaffeineMg, 576);
+        // Kalan favori: 2
+        expect(summary.favoriteCount, 2);
+      },
+    );
   });
 }

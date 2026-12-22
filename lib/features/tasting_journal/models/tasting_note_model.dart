@@ -95,7 +95,24 @@ final class TastingNoteModel extends Equatable {
     required this.brewDate,
     required this.notes,
     required this.flavorProfile,
+    this.isFavorite = false,
+    this.flavorTags = const <String>[],
+    this.beanId,
   });
+
+  /// Tadim kayitlarinda secilebilecek hazir Turkce aroma/lezzet etiketleri.
+  static const List<String> availableFlavorTags = <String>[
+    'Çiçeksi',
+    'Narenciye',
+    'Kırmızı Meyve',
+    'Çikolata',
+    'Karamel',
+    'Fındık',
+    'Bal',
+    'Vanilya',
+    'Baharatlı',
+    'Tropikal',
+  ];
 
   /// JSON haritasindan [TastingNoteModel] uretir.
   factory TastingNoteModel.fromJson(Map<String, dynamic> json) {
@@ -111,6 +128,19 @@ final class TastingNoteModel extends Equatable {
         ? (DateTime.tryParse(rawDate) ?? DateTime.now())
         : DateTime.now();
 
+    final rawFavorite = json['isFavorite'];
+    final isFavorite = rawFavorite is bool ? rawFavorite : false;
+
+    final rawFlavorTags = json['flavorTags'];
+    final flavorTags = rawFlavorTags is List
+        ? List<String>.unmodifiable(rawFlavorTags.whereType<String>())
+        : const <String>[];
+
+    final rawBeanId = json['beanId'];
+    final beanId = rawBeanId is String && rawBeanId.trim().isNotEmpty
+        ? rawBeanId
+        : null;
+
     return TastingNoteModel(
       id: (json['id'] as String?) ?? '',
       beanName: (json['beanName'] as String?) ?? '',
@@ -124,6 +154,9 @@ final class TastingNoteModel extends Equatable {
       brewDate: parsedDate,
       notes: (json['notes'] as String?) ?? '',
       flavorProfile: flavorProfile,
+      isFavorite: isFavorite,
+      flavorTags: flavorTags,
+      beanId: beanId,
     );
   }
 
@@ -139,6 +172,9 @@ final class TastingNoteModel extends Equatable {
   final DateTime brewDate;
   final String notes;
   final FlavorProfile flavorProfile;
+  final bool isFavorite;
+  final List<String> flavorTags;
+  final String? beanId;
 
   /// Kalici depolama icin JSON haritasina donusturur.
   Map<String, dynamic> toJson() => <String, dynamic>{
@@ -154,6 +190,9 @@ final class TastingNoteModel extends Equatable {
     'brewDate': brewDate.toIso8601String(),
     'notes': notes,
     'flavorProfile': flavorProfile.toJson(),
+    'isFavorite': isFavorite,
+    'flavorTags': flavorTags,
+    'beanId': beanId,
   };
 
   TastingNoteModel copyWith({
@@ -169,6 +208,10 @@ final class TastingNoteModel extends Equatable {
     DateTime? brewDate,
     String? notes,
     FlavorProfile? flavorProfile,
+    bool? isFavorite,
+    List<String>? flavorTags,
+    String? beanId,
+    bool clearBeanId = false,
   }) {
     return TastingNoteModel(
       id: id ?? this.id,
@@ -183,6 +226,9 @@ final class TastingNoteModel extends Equatable {
       brewDate: brewDate ?? this.brewDate,
       notes: notes ?? this.notes,
       flavorProfile: flavorProfile ?? this.flavorProfile,
+      isFavorite: isFavorite ?? this.isFavorite,
+      flavorTags: flavorTags ?? this.flavorTags,
+      beanId: clearBeanId ? null : (beanId ?? this.beanId),
     );
   }
 
@@ -200,5 +246,8 @@ final class TastingNoteModel extends Equatable {
     brewDate,
     notes,
     flavorProfile,
+    isFavorite,
+    flavorTags,
+    beanId,
   ];
 }

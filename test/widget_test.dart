@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   group('BrewCraftApp Widget Testleri', () {
     testWidgets(
-      '3 sekme render edilir, sekmeler arası geçiş yapılır, demleme oturumu açılır ve tohum kayıtları görünür',
+      '4 sekme render edilir, sekmeler arası geçiş yapılır, kiler ve analiz bileşenleri görünür',
       (tester) async {
         SharedPreferences.setMockInitialValues(<String, Object>{});
         final prefs = await SharedPreferences.getInstance();
@@ -15,9 +15,10 @@ void main() {
         await tester.pumpWidget(BrewCraftApp(sharedPreferences: prefs));
         await tester.pumpAndSettle();
 
-        // Alt gezinme çubuğundaki 3 sekme doğrulanır.
+        // Alt gezinme çubuğundaki 4 sekme doğrulanır.
         expect(find.byType(NavigationBar), findsOneWidget);
         expect(find.text('Rehber'), findsOneWidget);
+        expect(find.text('Kiler'), findsOneWidget);
         expect(find.text('Günlük'), findsOneWidget);
         expect(find.text('Analiz'), findsOneWidget);
 
@@ -41,6 +42,15 @@ void main() {
         expect(find.byType(BrewSessionScreen), findsNothing);
         expect(find.text('Demleme Rehberi'), findsOneWidget);
 
+        // "Kiler" sekmesine geç ve Çekirdek Kileri başlığı ile başlangıç çekirdeklerini doğrula.
+        await tester.tap(find.text('Kiler'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Çekirdek Kileri'), findsOneWidget);
+        expect(find.text('Etiyopya Guji Hambela'), findsOneWidget);
+        expect(find.text('Kolombiya El Paraiso'), findsOneWidget);
+        expect(find.text('Brezilya Cerrado Mineiro'), findsOneWidget);
+
         // "Günlük" sekmesine geç ve tohum kayıtların göründüğünü doğrula.
         await tester.tap(find.text('Günlük'));
         await tester.pumpAndSettle();
@@ -50,13 +60,32 @@ void main() {
         expect(find.text('Etiyopya Yirgacheffe Kochere'), findsOneWidget);
         expect(find.text('Kolombiya Huila Pink Bourbon'), findsOneWidget);
 
-        // "Analiz" sekmesine geç ve istatistik başlıklarını doğrula.
+        // "Analiz" sekmesine geç ve tüketim özeti ile Ekstraksiyon Pusulası'nı doğrula.
         await tester.tap(find.text('Analiz'));
         await tester.pumpAndSettle();
 
         expect(find.text('İstatistikler'), findsOneWidget);
         expect(find.text('TOPLAM DEMLEME'), findsOneWidget);
         expect(find.text('ORTALAMA PUAN'), findsOneWidget);
+
+        final consumptionTitle = find.text('TÜKETİM ÖZETİ');
+        await tester.ensureVisible(consumptionTitle);
+        await tester.pumpAndSettle();
+        expect(consumptionTitle, findsOneWidget);
+        expect(find.text('Kümülatif Kahve Hacmi'), findsOneWidget);
+
+        final compassTitle = find.text('TAT DÜZELTME PUSULASI');
+        await tester.scrollUntilVisible(
+          compassTitle,
+          300.0,
+          scrollable: find.ancestor(
+            of: find.text('İstatistikler'),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(compassTitle, findsOneWidget);
+        expect(find.text('Fincanın nasıl hissediliyor?'), findsOneWidget);
       },
     );
   });

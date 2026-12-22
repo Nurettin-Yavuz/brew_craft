@@ -6,8 +6,11 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/widgets/flavor_radar_painter.dart';
 import '../../../../core/widgets/surface_card.dart';
+import '../../../bean_inventory/cubit/bean_inventory_cubit.dart';
+import '../../../bean_inventory/models/coffee_bean_model.dart';
 import '../../../brew_guide/data/brew_method_catalog.dart';
 import '../../cubit/tasting_journal_cubit.dart';
+import '../../cubit/tasting_journal_state.dart';
 import '../../models/tasting_note_model.dart';
 import '../widgets/flavor_slider_group.dart';
 
@@ -16,9 +19,15 @@ class TastingEditorScreen extends StatefulWidget {
   const TastingEditorScreen({
     super.key,
     this.initialNote,
+    this.prefilledMethodId,
+    this.prefilledCoffeeGrams,
+    this.prefilledWaterMl,
   });
 
   final TastingNoteModel? initialNote;
+  final String? prefilledMethodId;
+  final double? prefilledCoffeeGrams;
+  final int? prefilledWaterMl;
 
   @override
   State<TastingEditorScreen> createState() => _TastingEditorScreenState();
@@ -37,6 +46,9 @@ class _TastingEditorScreenState extends State<TastingEditorScreen> {
   late String _selectedMethodId;
   late double _rating;
   late FlavorProfile _flavorProfile;
+  late Set<String> _selectedFlavorTags;
+  String? _selectedBeanId;
+  late bool _consumeFromInventory;
   bool _isSaving = false;
 
   bool get _isEditing => widget.initialNote != null;
@@ -45,29 +57,41 @@ class _TastingEditorScreenState extends State<TastingEditorScreen> {
   void initState() {
     super.initState();
     final initial = widget.initialNote;
+    final prefilledMethodId = widget.prefilledMethodId;
     final defaultMethod = initial != null
         ? BrewMethodCatalog.findById(initial.methodId)
+        : prefilledMethodId != null && prefilledMethodId.trim().isNotEmpty
+        ? BrewMethodCatalog.findById(prefilledMethodId)
         : BrewMethodCatalog.defaultMethod;
+
+    final initialCoffeeGrams =
+        initial?.coffeeGrams ??
+        widget.prefilledCoffeeGrams ??
+        defaultMethod.defaultCoffeeGrams;
+    final initialWaterMl =
+        initial?.waterMl ??
+        widget.prefilledWaterMl?.toDouble() ??
+        (defaultMethod.defaultCoffeeGrams * defaultMethod.defaultRatio);
 
     _beanController = TextEditingController(text: initial?.beanName ?? '');
     _roasterController = TextEditingController(text: initial?.roaster ?? '');
     _originController = TextEditingController(text: initial?.origin ?? '');
     _coffeeGramsController = TextEditingController(
-      text: _formatNumeric(
-        initial?.coffeeGrams ?? defaultMethod.defaultCoffeeGrams,
-      ),
+      text: _formatNumeric(initialCoffeeGrams),
     );
     _waterMlController = TextEditingController(
-      text: _formatNumeric(
-        initial?.waterMl ??
-            (defaultMethod.defaultCoffeeGrams * defaultMethod.defaultRatio),
-      ),
+      text: _formatNumeric(initialWaterMl),
     );
     _notesController = TextEditingController(text: initial?.notes ?? '');
 
     _selectedMethodId = defaultMethod.id;
     _rating = (initial?.rating ?? 4.0).clamp(1.0, 5.0);
     _flavorProfile = initial?.flavorProfile ?? const FlavorProfile.balanced();
+    _selectedFlavorTags = Set<String>.from(
+      initial?.flavorTags ?? const <String>[],
+    );
+    _selectedBeanId = initial?.beanId;
+    _consumeFromInventory = !_isEditing;
   }
 
   @override
@@ -95,6 +119,40 @@ class _TastingEditorScreenState extends State<TastingEditorScreen> {
       return null;
     }
     return parsed;
+  }
+
+  List<CoffeeBeanModel> _readAvailableBeans(BuildContext context) {
+    try {
+      final beans = context.watch<BeanInventoryCubit>().state.beans;
+      return beans.where((bean) => !bean.isDepleted).toList(growable: false);
+    } on ProviderNotFoundException {
+      return const <CoffeeBeanModel>[];
+    }
+  }
+
+  void _onBeanSelected(String? beanId, List<CoffeeBeanModel> availableBeans) {
+    setState(() {
+      _selectedBeanId = beanId;
+      if (beanId == null) {
+        return;
+      }
+      CoffeeBeanModel? matched;
+      for (final bean in availableBeans) {
+        if (bean.id == beanId) {
+          matched = bean;
+          break;
+        }
+      }
+      if (matched == null) {
+        return;
+      }
+      _beanController.text = matched.name;
+      _roasterController.text = matched.roaster;
+      _originController.text = matched.origin;
+      if (matched.tastingNotes.isNotEmpty) {
+        _selectedFlavorTags = Set<String>.from(matched.tastingNotes);
+      }
+    });
   }
 
   Future<void> _handleSave() async {
@@ -127,6 +185,9 @@ class _TastingEditorScreenState extends State<TastingEditorScreen> {
       brewDate: existing?.brewDate ?? DateTime.now(),
       notes: _notesController.text.trim(),
       flavorProfile: _flavorProfile,
+      isFavorite: existing?.isFavorite ?? false,
+      flavorTags: List<String>.unmodifiable(_selectedFlavorTags),
+      beanId: _selectedBeanId,
     );
 
     final cubit = context.read<TastingJournalCubit>();
@@ -137,11 +198,50 @@ class _TastingEditorScreenState extends State<TastingEditorScreen> {
     }
 
     if (!mounted) return;
+
+    final journalState = cubit.state;
+    if (journalState.status == JournalStatus.error) {
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            journalState.errorMessage ?? 'Tadım kaydı kaydedilemedi.',
+          ),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+      return;
+    }
+
+    final selectedBeanId = _selectedBeanId;
+    if (!_isEditing && _consumeFromInventory && selectedBeanId != null) {
+      try {
+        await context.read<BeanInventoryCubit>().consumeGrams(
+          selectedBeanId,
+          coffeeGrams,
+        );
+      } on ProviderNotFoundException {
+        // Kiler saglayicisi olmayan izole test ortamlarinda sessizce devam et.
+      }
+      if (!mounted) return;
+    }
+
     Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
+    final availableBeans = _readAvailableBeans(context);
+    final effectiveSelectedBeanId = availableBeans.any(
+      (bean) => bean.id == _selectedBeanId,
+    )
+        ? _selectedBeanId
+        : null;
+    final allFlavorTags = <String>{
+      ...TastingNoteModel.availableFlavorTags,
+      ..._selectedFlavorTags,
+    }.toList(growable: false);
+
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEditing ? 'Tadımı Düzenle' : 'Yeni Tadım'),
@@ -173,6 +273,65 @@ class _TastingEditorScreenState extends State<TastingEditorScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (availableBeans.isNotEmpty) ...[
+                  const _SectionLabel(title: 'KİLERDEN ÇEKİRDEK SEÇ (OPSİYONEL)'),
+                  const SizedBox(height: 10),
+                  SurfaceCard(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        DropdownButtonFormField<String?>(
+                          initialValue: effectiveSelectedBeanId,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Kilerdeki Çekirdek',
+                            prefixIcon: Icon(Icons.inventory_2_rounded),
+                          ),
+                          items: [
+                            const DropdownMenuItem<String?>(
+                              value: null,
+                              child: Text('Seçilmedi (manuel giriş)'),
+                            ),
+                            for (final bean in availableBeans)
+                              DropdownMenuItem<String?>(
+                                value: bean.id,
+                                child: Text(
+                                  '${bean.name} · ${bean.remainingGrams.round()} g',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                          ],
+                          onChanged: (value) =>
+                              _onBeanSelected(value, availableBeans),
+                        ),
+                        if (!_isEditing && effectiveSelectedBeanId != null) ...[
+                          const SizedBox(height: 8),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            value: _consumeFromInventory,
+                            activeThumbColor: AppColors.terracotta,
+                            title: const Text(
+                              'Kilerden stok düş',
+                              style: AppTypography.bodyMedium,
+                            ),
+                            subtitle: Text(
+                              'Kaydetme anında kahve gramajı paketten düşülür.',
+                              style: AppTypography.bodyMedium.copyWith(
+                                fontSize: 12,
+                                color: AppColors.muted,
+                              ),
+                            ),
+                            onChanged: (value) {
+                              setState(() => _consumeFromInventory = value);
+                            },
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
                 const _SectionLabel(title: 'ÇEKİRDEK BİLGİLERİ'),
                 const SizedBox(height: 10),
                 SurfaceCard(
@@ -395,6 +554,34 @@ class _TastingEditorScreenState extends State<TastingEditorScreen> {
                         },
                       ),
                     ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                const _SectionLabel(title: 'TAT NOTALARI'),
+                const SizedBox(height: 10),
+                SurfaceCard(
+                  padding: const EdgeInsets.all(16),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: allFlavorTags
+                        .map((tag) {
+                          final isSelected = _selectedFlavorTags.contains(tag);
+                          return FilterChip(
+                            label: Text(tag),
+                            selected: isSelected,
+                            onSelected: (selected) {
+                              setState(() {
+                                if (selected) {
+                                  _selectedFlavorTags.add(tag);
+                                } else {
+                                  _selectedFlavorTags.remove(tag);
+                                }
+                              });
+                            },
+                          );
+                        })
+                        .toList(growable: false),
                   ),
                 ),
                 const SizedBox(height: 20),

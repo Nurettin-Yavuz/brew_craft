@@ -30,6 +30,8 @@ abstract final class TastingSeedData {
           aroma: 4.9,
           aftertaste: 4.4,
         ),
+        isFavorite: true,
+        flavorTags: const <String>['Çiçeksi', 'Narenciye', 'Bal'],
       ),
       TastingNoteModel(
         id: 'seed_colombia_huila',
@@ -52,6 +54,7 @@ abstract final class TastingSeedData {
           aroma: 4.3,
           aftertaste: 4.2,
         ),
+        flavorTags: const <String>['Narenciye', 'Karamel', 'Vanilya'],
       ),
       TastingNoteModel(
         id: 'seed_kenya_nyeri',
@@ -74,6 +77,8 @@ abstract final class TastingSeedData {
           aroma: 4.5,
           aftertaste: 4.3,
         ),
+        isFavorite: true,
+        flavorTags: const <String>['Kırmızı Meyve', 'Narenciye', 'Tropikal'],
       ),
       TastingNoteModel(
         id: 'seed_brazil_santos',
@@ -96,6 +101,7 @@ abstract final class TastingSeedData {
           aroma: 4.0,
           aftertaste: 4.4,
         ),
+        flavorTags: const <String>['Çikolata', 'Fındık', 'Karamel'],
       ),
     ];
   }
