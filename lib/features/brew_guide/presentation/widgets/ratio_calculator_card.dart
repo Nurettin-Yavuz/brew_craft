@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -36,8 +36,8 @@ class RatioCalculatorCard extends StatelessWidget {
                 .round();
 
         final ratioStep = method.id == 'espresso' ? 0.1 : 0.5;
-        final ratioDivisions =
-            ((method.maxRatio - method.minRatio) / ratioStep).round();
+        final ratioDivisions = ((method.maxRatio - method.minRatio) / ratioStep)
+            .round();
 
         return SurfaceCard(
           padding: const EdgeInsets.all(18),
@@ -103,10 +103,7 @@ class RatioCalculatorCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Text(
-                'HIZLI PORSİYON',
-                style: AppTypography.labelMedium,
-              ),
+              Text('HIZLI PORSİYON', style: AppTypography.labelMedium),
               const SizedBox(height: 8),
               Row(
                 children: List<Widget>.generate(presets.length, (index) {
@@ -157,8 +154,7 @@ class RatioCalculatorCard extends StatelessWidget {
                 max: method.maxRatio,
                 divisions: ratioDivisions > 0 ? ratioDivisions : null,
                 onChanged: (value) {
-                  final snapped =
-                      (value / ratioStep).round() * ratioStep;
+                  final snapped = (value / ratioStep).round() * ratioStep;
                   context.read<BrewTimerCubit>().setRatio(snapped);
                 },
               ),
@@ -217,10 +213,7 @@ class RatioCalculatorCard extends StatelessWidget {
 }
 
 final class _PortionPreset {
-  const _PortionPreset({
-    required this.label,
-    required this.grams,
-  });
+  const _PortionPreset({required this.label, required this.grams});
 
   final String label;
   final double grams;
@@ -279,9 +272,7 @@ class _PortionPresetPill extends StatelessWidget {
                 style: AppTypography.bodyMedium.copyWith(
                   fontSize: 12,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                  color: isSelected
-                      ? AppColors.terracotta
-                      : AppColors.espresso,
+                  color: isSelected ? AppColors.terracotta : AppColors.espresso,
                 ),
               ),
               const SizedBox(height: 2),

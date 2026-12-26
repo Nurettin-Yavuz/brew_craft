@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -232,9 +232,8 @@ class _TastingEditorScreenState extends State<TastingEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final availableBeans = _readAvailableBeans(context);
-    final effectiveSelectedBeanId = availableBeans.any(
-      (bean) => bean.id == _selectedBeanId,
-    )
+    final effectiveSelectedBeanId =
+        availableBeans.any((bean) => bean.id == _selectedBeanId)
         ? _selectedBeanId
         : null;
     final allFlavorTags = <String>{
@@ -274,7 +273,9 @@ class _TastingEditorScreenState extends State<TastingEditorScreen> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (availableBeans.isNotEmpty) ...[
-                  const _SectionLabel(title: 'KİLERDEN ÇEKİRDEK SEÇ (OPSİYONEL)'),
+                  const _SectionLabel(
+                    title: 'KİLERDEN ÇEKİRDEK SEÇ (OPSİYONEL)',
+                  ),
                   const SizedBox(height: 10),
                   SurfaceCard(
                     padding: const EdgeInsets.all(16),

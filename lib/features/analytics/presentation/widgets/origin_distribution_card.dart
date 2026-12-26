@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -31,10 +31,7 @@ class OriginDistributionCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            'Tercih Edilen Kökenler',
-            style: AppTypography.titleLarge,
-          ),
+          Text('Tercih Edilen Kökenler', style: AppTypography.titleLarge),
           const SizedBox(height: 16),
           if (entries.isEmpty || totalBrews <= 0)
             Text(
@@ -76,8 +73,9 @@ class OriginDistributionCard extends StatelessWidget {
                               color: isTop
                                   ? AppColors.terracotta
                                   : AppColors.muted,
-                              fontWeight:
-                                  isTop ? FontWeight.w600 : FontWeight.w500,
+                              fontWeight: isTop
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
                               fontFeatures: const <FontFeature>[
                                 FontFeature.tabularFigures(),
                               ],

@@ -7,9 +7,8 @@ import 'tasting_journal_state.dart';
 
 /// Tadim gunlugu CRUD islemlerini ve filtreleme durumunu yonetir.
 final class TastingJournalCubit extends Cubit<TastingJournalState> {
-  TastingJournalCubit({required TastingJournalRepository repository})
-    : _repository = repository,
-      super(const TastingJournalState());
+  TastingJournalCubit({required this._repository})
+    : super(const TastingJournalState());
 
   final TastingJournalRepository _repository;
 
@@ -40,9 +39,7 @@ final class TastingJournalCubit extends Cubit<TastingJournalState> {
   /// Yeni bir tadim kaydi ekler ve kalici depolamaya yazar.
   Future<void> addNote(TastingNoteModel note) async {
     final normalizedNote = note.id.trim().isEmpty
-        ? note.copyWith(
-            id: 'note_${DateTime.now().microsecondsSinceEpoch}',
-          )
+        ? note.copyWith(id: 'note_${DateTime.now().microsecondsSinceEpoch}')
         : note;
 
     final updatedList = <TastingNoteModel>[normalizedNote, ...state.notes];

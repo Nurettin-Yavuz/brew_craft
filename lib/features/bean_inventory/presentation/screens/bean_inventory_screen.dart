@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -184,8 +184,7 @@ class BeanInventoryScreen extends StatelessWidget {
                             onQuickConsume: () => context
                                 .read<BeanInventoryCubit>()
                                 .consumeGrams(visibleBeans[i].id, 15),
-                            onEdit: () =>
-                                _openEditor(context, visibleBeans[i]),
+                            onEdit: () => _openEditor(context, visibleBeans[i]),
                             onDelete: () =>
                                 _confirmDelete(context, visibleBeans[i]),
                           ),
@@ -358,7 +357,9 @@ class _EmptyBeansCard extends StatelessWidget {
               ),
             ),
             icon: Icon(
-              isFilteredEmpty ? Icons.filter_alt_off_rounded : Icons.add_rounded,
+              isFilteredEmpty
+                  ? Icons.filter_alt_off_rounded
+                  : Icons.add_rounded,
             ),
             label: Text(
               isFilteredEmpty ? 'Tüm Paketleri Göster' : 'Çekirdek Ekle',

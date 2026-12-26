@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -41,9 +41,7 @@ class BrewCraftApp extends StatelessWidget {
       ],
       child: MultiBlocProvider(
         providers: [
-          BlocProvider<BrewTimerCubit>(
-            create: (_) => BrewTimerCubit(),
-          ),
+          BlocProvider<BrewTimerCubit>(create: (_) => BrewTimerCubit()),
           BlocProvider<BeanInventoryCubit>(
             create: (context) => BeanInventoryCubit(
               repository: context.read<BeanInventoryRepository>(),

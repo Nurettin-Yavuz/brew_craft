@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -13,10 +13,7 @@ import 'tasting_editor_screen.dart';
 
 /// Tek bir tadim kaydinin canli detay ve lezzet profili ekrani.
 class TastingDetailScreen extends StatelessWidget {
-  const TastingDetailScreen({
-    super.key,
-    required this.noteId,
-  });
+  const TastingDetailScreen({super.key, required this.noteId});
 
   final String noteId;
 

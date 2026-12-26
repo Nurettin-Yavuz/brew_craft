@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,10 +15,7 @@ import '../widgets/brew_step_timeline.dart';
 
 /// Tam ekran odaklanmış canlı demleme oturumu ve zamanlayıcı ekranı.
 class BrewSessionScreen extends StatelessWidget {
-  const BrewSessionScreen({
-    super.key,
-    this.onLogTasting,
-  });
+  const BrewSessionScreen({super.key, this.onLogTasting});
 
   /// Demleme tamamlandığında kullanıcıyı tadım günlüğü kaydına yönlendiren
   /// opsiyonel geri çağırım.
@@ -39,211 +36,213 @@ class BrewSessionScreen extends StatelessWidget {
         }
       },
       child: Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
         backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppColors.espresso,
-          ),
-          tooltip: 'Geri',
-        ),
-        title: BlocBuilder<BrewTimerCubit, BrewTimerState>(
-          builder: (context, state) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  state.selectedMethod.name,
-                  style: AppTypography.titleLarge,
-                ),
-                Text(
-                  '${state.coffeeGrams.round()}g kahve • ${state.totalWaterMl.round()}ml su (${formatRatio(state.ratio)})',
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 12,
-                    color: AppColors.muted,
-                    fontFeatures: const <FontFeature>[
-                      FontFeature.tabularFigures(),
-                    ],
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
-        actions: [
-          if (onLogTasting != null)
-            BlocBuilder<BrewTimerCubit, BrewTimerState>(
-              buildWhen: (previous, current) =>
-                  previous.status != current.status,
-              builder: (context, state) {
-                if (state.status != TimerStatus.completed) {
-                  return const SizedBox.shrink();
-                }
-                return IconButton(
-                  onPressed: () => onLogTasting!(context, state),
-                  icon: const Icon(
-                    Icons.bookmark_add_rounded,
-                    color: AppColors.terracotta,
-                  ),
-                  tooltip: 'Tadım Günlüğüne Kaydet',
-                );
-              },
+        appBar: AppBar(
+          backgroundColor: AppColors.background,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: AppColors.espresso,
             ),
-        ],
-      ),
-      body: SafeArea(
-        child: BlocBuilder<BrewTimerCubit, BrewTimerState>(
-          builder: (context, state) {
-            final method = state.selectedMethod;
-            final steps = method.steps;
-            final totalSeconds = state.totalDurationSeconds;
-            final isCompleted = state.status == TimerStatus.completed;
-            final activeStep = state.activeStep;
-            final targetStepWater = state
-                .targetWaterForStep(state.activeStepIndex)
-                .round();
-
-            final stepFractions = totalSeconds > 0
-                ? steps
-                      .map((s) => s.durationSeconds / totalSeconds)
-                      .toList(growable: false)
-                : const <double>[];
-
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+            tooltip: 'Geri',
+          ),
+          title: BlocBuilder<BrewTimerCubit, BrewTimerState>(
+            builder: (context, state) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final ringSize = math
-                          .min(256.0, constraints.maxWidth * 0.72)
-                          .clamp(196.0, 256.0);
-
-                      return Center(
-                        child: BrewRingWidget(
-                          size: ringSize,
-                          progress: isCompleted ? 1.0 : state.progress,
-                          stepFractions: stepFractions,
-                          activeStepIndex: state.activeStepIndex,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  isCompleted
-                                      ? 'TAMAMLANDI'
-                                      : 'ADIM ${state.activeStepIndex + 1}/${steps.length}',
-                                  style: AppTypography.labelMedium.copyWith(
-                                    color: isCompleted
-                                        ? AppColors.sage
-                                        : AppColors.terracotta,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  formatDuration(
-                                    isCompleted
-                                        ? totalSeconds
-                                        : state.elapsedSeconds,
-                                  ),
-                                  style: AppTypography.monoLarge.copyWith(
-                                    fontSize: ringSize < 220 ? 36 : 44,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  isCompleted
-                                      ? 'Toplam ${formatDuration(totalSeconds)}'
-                                      : 'Kalan adım: ${formatDuration(state.remainingStepSeconds)}',
-                                  style: AppTypography.bodyMedium.copyWith(
-                                    fontSize: 12.5,
-                                    color: AppColors.muted,
-                                    fontFeatures: const <FontFeature>[
-                                      FontFeature.tabularFigures(),
-                                    ],
-                                  ),
-                                  textAlign: TextAlign.center,
-                                ),
-                                if (!isCompleted && targetStepWater > 0) ...[
-                                  const SizedBox(height: 6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 10,
-                                      vertical: 3,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.terracottaSoft,
-                                      borderRadius: BorderRadius.circular(999),
-                                    ),
-                                    child: Text(
-                                      '+$targetStepWater ml',
-                                      style: AppTypography.labelMedium.copyWith(
-                                        color: AppColors.terracotta,
-                                        letterSpacing: 0.4,
-                                        fontFeatures: const <FontFeature>[
-                                          FontFeature.tabularFigures(),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  if (isCompleted)
-                    _CompletedBanner(
-                      methodName: method.name,
-                      totalWaterMl: state.totalWaterMl.round(),
-                      onNewBrew: () => context.read<BrewTimerCubit>().reset(),
-                      onLogTasting: onLogTasting != null
-                          ? () => onLogTasting!(context, state)
-                          : null,
-                    )
-                  else
-                    _ActiveInstructionCard(
-                      stepTitle: activeStep.title,
-                      instruction: activeStep.instruction,
-                      targetWaterMl: targetStepWater,
-                      cumulativeWaterMl: state
-                          .cumulativeWaterForStep(state.activeStepIndex)
-                          .round(),
-                    ),
-                  const SizedBox(height: 18),
-                  _SessionControls(state: state),
-                  const SizedBox(height: 26),
                   Text(
-                    'DEMLEME ADIMLARI',
-                    style: AppTypography.labelMedium,
+                    state.selectedMethod.name,
+                    style: AppTypography.titleLarge,
                   ),
-                  const SizedBox(height: 12),
-                  BrewStepTimeline(
-                    steps: steps,
-                    totalWaterMl: state.totalWaterMl,
-                    activeStepIndex: state.activeStepIndex,
-                    isCompleted: isCompleted,
-                    onStepTap: (index) {
-                      context.read<BrewTimerCubit>().jumpToStep(index);
-                    },
+                  Text(
+                    '${state.coffeeGrams.round()}g kahve • ${state.totalWaterMl.round()}ml su (${formatRatio(state.ratio)})',
+                    style: AppTypography.bodyMedium.copyWith(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
                   ),
                 ],
+              );
+            },
+          ),
+          actions: [
+            if (onLogTasting != null)
+              BlocBuilder<BrewTimerCubit, BrewTimerState>(
+                buildWhen: (previous, current) =>
+                    previous.status != current.status,
+                builder: (context, state) {
+                  if (state.status != TimerStatus.completed) {
+                    return const SizedBox.shrink();
+                  }
+                  return IconButton(
+                    onPressed: () => onLogTasting!(context, state),
+                    icon: const Icon(
+                      Icons.bookmark_add_rounded,
+                      color: AppColors.terracotta,
+                    ),
+                    tooltip: 'Tadım Günlüğüne Kaydet',
+                  );
+                },
               ),
-            );
-          },
+          ],
+        ),
+        body: SafeArea(
+          child: BlocBuilder<BrewTimerCubit, BrewTimerState>(
+            builder: (context, state) {
+              final method = state.selectedMethod;
+              final steps = method.steps;
+              final totalSeconds = state.totalDurationSeconds;
+              final isCompleted = state.status == TimerStatus.completed;
+              final activeStep = state.activeStep;
+              final targetStepWater = state
+                  .targetWaterForStep(state.activeStepIndex)
+                  .round();
+
+              final stepFractions = totalSeconds > 0
+                  ? steps
+                        .map((s) => s.durationSeconds / totalSeconds)
+                        .toList(growable: false)
+                  : const <double>[];
+
+              return SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final ringSize = math
+                            .min(256.0, constraints.maxWidth * 0.72)
+                            .clamp(196.0, 256.0);
+
+                        return Center(
+                          child: BrewRingWidget(
+                            size: ringSize,
+                            progress: isCompleted ? 1.0 : state.progress,
+                            stepFractions: stepFractions,
+                            activeStepIndex: state.activeStepIndex,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    isCompleted
+                                        ? 'TAMAMLANDI'
+                                        : 'ADIM ${state.activeStepIndex + 1}/${steps.length}',
+                                    style: AppTypography.labelMedium.copyWith(
+                                      color: isCompleted
+                                          ? AppColors.sage
+                                          : AppColors.terracotta,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    formatDuration(
+                                      isCompleted
+                                          ? totalSeconds
+                                          : state.elapsedSeconds,
+                                    ),
+                                    style: AppTypography.monoLarge.copyWith(
+                                      fontSize: ringSize < 220 ? 36 : 44,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    isCompleted
+                                        ? 'Toplam ${formatDuration(totalSeconds)}'
+                                        : 'Kalan adım: ${formatDuration(state.remainingStepSeconds)}',
+                                    style: AppTypography.bodyMedium.copyWith(
+                                      fontSize: 12.5,
+                                      color: AppColors.muted,
+                                      fontFeatures: const <FontFeature>[
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  if (!isCompleted && targetStepWater > 0) ...[
+                                    const SizedBox(height: 6),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 3,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.terracottaSoft,
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        '+$targetStepWater ml',
+                                        style: AppTypography.labelMedium
+                                            .copyWith(
+                                              color: AppColors.terracotta,
+                                              letterSpacing: 0.4,
+                                              fontFeatures: const <FontFeature>[
+                                                FontFeature.tabularFigures(),
+                                              ],
+                                            ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    if (isCompleted)
+                      _CompletedBanner(
+                        methodName: method.name,
+                        totalWaterMl: state.totalWaterMl.round(),
+                        onNewBrew: () => context.read<BrewTimerCubit>().reset(),
+                        onLogTasting: onLogTasting != null
+                            ? () => onLogTasting!(context, state)
+                            : null,
+                      )
+                    else
+                      _ActiveInstructionCard(
+                        stepTitle: activeStep.title,
+                        instruction: activeStep.instruction,
+                        targetWaterMl: targetStepWater,
+                        cumulativeWaterMl: state
+                            .cumulativeWaterForStep(state.activeStepIndex)
+                            .round(),
+                      ),
+                    const SizedBox(height: 18),
+                    _SessionControls(state: state),
+                    const SizedBox(height: 26),
+                    Text('DEMLEME ADIMLARI', style: AppTypography.labelMedium),
+                    const SizedBox(height: 12),
+                    BrewStepTimeline(
+                      steps: steps,
+                      totalWaterMl: state.totalWaterMl,
+                      activeStepIndex: state.activeStepIndex,
+                      isCompleted: isCompleted,
+                      onStepTap: (index) {
+                        context.read<BrewTimerCubit>().jumpToStep(index);
+                      },
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       ),
-    ),
     );
   }
 }
@@ -281,19 +280,11 @@ class _ActiveInstructionCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  stepTitle,
-                  style: AppTypography.titleLarge,
-                ),
-              ),
+              Expanded(child: Text(stepTitle, style: AppTypography.titleLarge)),
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            instruction,
-            style: AppTypography.bodyLarge,
-          ),
+          Text(instruction, style: AppTypography.bodyLarge),
           const SizedBox(height: 12),
           Wrap(
             spacing: 12,
@@ -539,9 +530,7 @@ class _SessionControls extends StatelessWidget {
       backgroundColor: AppColors.terracotta,
       foregroundColor: AppColors.surface,
       padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 20),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       textStyle: AppTypography.titleMedium.copyWith(color: AppColors.surface),
     );
   }
@@ -552,9 +541,7 @@ class _SessionControls extends StatelessWidget {
       backgroundColor: AppColors.surface,
       side: const BorderSide(color: AppColors.border, width: 1),
       padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       textStyle: AppTypography.bodyMedium.copyWith(
         fontWeight: FontWeight.w600,
         color: AppColors.espresso,

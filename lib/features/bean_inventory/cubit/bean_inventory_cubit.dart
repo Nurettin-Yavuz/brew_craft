@@ -7,17 +7,14 @@ import 'bean_inventory_state.dart';
 
 /// Cekirdek kileri CRUD islemlerini, gramaj tuketimini ve stok filtresini yonetir.
 final class BeanInventoryCubit extends Cubit<BeanInventoryState> {
-  BeanInventoryCubit({required BeanInventoryRepository repository})
-    : _repository = repository,
-      super(const BeanInventoryState());
+  BeanInventoryCubit({required this._repository})
+    : super(const BeanInventoryState());
 
   final BeanInventoryRepository _repository;
 
   /// Yerel depolamadan tum cekirdek paketlerini yukler.
   Future<void> loadBeans() async {
-    emit(
-      state.copyWith(status: BeanInventoryStatus.loading, clearError: true),
-    );
+    emit(state.copyWith(status: BeanInventoryStatus.loading, clearError: true));
     final result = await _repository.fetchBeans();
     if (isClosed) return;
     switch (result) {

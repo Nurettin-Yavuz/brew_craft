@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -87,10 +87,7 @@ class BrewMethodCard extends StatelessWidget {
                 icon: Icons.thermostat_rounded,
                 label: '${method.waterTempC}°C',
               ),
-              _MetaSpec(
-                icon: Icons.grain_rounded,
-                label: method.grindSize,
-              ),
+              _MetaSpec(icon: Icons.grain_rounded, label: method.grindSize),
               _MetaSpec(
                 icon: Icons.timer_outlined,
                 label: formatDuration(method.totalDurationSeconds),
@@ -130,9 +127,7 @@ class _DifficultyBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: isSelected
-            ? AppColors.surface
-            : color.withValues(alpha: 0.12),
+        color: isSelected ? AppColors.surface : color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
           color: color.withValues(alpha: isSelected ? 0.45 : 0.25),
@@ -145,10 +140,7 @@ class _DifficultyBadge extends StatelessWidget {
           Container(
             width: 6,
             height: 6,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 5),
           Text(
@@ -166,10 +158,7 @@ class _DifficultyBadge extends StatelessWidget {
 }
 
 class _MetaSpec extends StatelessWidget {
-  const _MetaSpec({
-    required this.icon,
-    required this.label,
-  });
+  const _MetaSpec({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -179,11 +168,7 @@ class _MetaSpec extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(
-          icon,
-          size: 14,
-          color: AppColors.muted,
-        ),
+        Icon(icon, size: 14, color: AppColors.muted),
         const SizedBox(width: 4),
         Text(
           label,

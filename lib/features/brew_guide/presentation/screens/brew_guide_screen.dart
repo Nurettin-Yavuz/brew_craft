@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -46,10 +46,7 @@ class BrewGuideScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    'Demleme Rehberi',
-                    style: AppTypography.displayLarge,
-                  ),
+                  Text('Demleme Rehberi', style: AppTypography.displayLarge),
                   const SizedBox(height: 6),
                   Text(
                     'Yöntemini seç, kahve-su oranını ayarla ve adım adım eşlik eden zamanlayıcıyla demle.',
@@ -59,10 +56,7 @@ class BrewGuideScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        'YÖNTEM SEÇİMİ',
-                        style: AppTypography.labelMedium,
-                      ),
+                      Text('YÖNTEM SEÇİMİ', style: AppTypography.labelMedium),
                       Text(
                         '${BrewMethodCatalog.methods.length} tarif',
                         style: AppTypography.bodyMedium.copyWith(
@@ -130,8 +124,9 @@ class BrewGuideScreen extends StatelessWidget {
                                             timerState.selectedMethod.id,
                                         prefilledCoffeeGrams:
                                             timerState.coffeeGrams,
-                                        prefilledWaterMl:
-                                            timerState.totalWaterMl.round(),
+                                        prefilledWaterMl: timerState
+                                            .totalWaterMl
+                                            .round(),
                                       ),
                                     ),
                                   );
@@ -221,16 +216,18 @@ class _MethodSelector extends StatelessWidget {
         return Wrap(
           spacing: spacing,
           runSpacing: spacing,
-          children: methods.map((method) {
-            return SizedBox(
-              width: itemWidth,
-              child: BrewMethodCard(
-                method: method,
-                isSelected: method.id == selectedMethod.id,
-                onTap: () => onSelect(method),
-              ),
-            );
-          }).toList(growable: false),
+          children: methods
+              .map((method) {
+                return SizedBox(
+                  width: itemWidth,
+                  child: BrewMethodCard(
+                    method: method,
+                    isSelected: method.id == selectedMethod.id,
+                    onTap: () => onSelect(method),
+                  ),
+                );
+              })
+              .toList(growable: false),
         );
       },
     );
@@ -250,15 +247,9 @@ class _SelectedMethodSummary extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            method.name,
-            style: AppTypography.titleLarge,
-          ),
+          Text(method.name, style: AppTypography.titleLarge),
           const SizedBox(height: 6),
-          Text(
-            method.description,
-            style: AppTypography.bodyMedium,
-          ),
+          Text(method.description, style: AppTypography.bodyMedium),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
@@ -289,10 +280,7 @@ class _SelectedMethodSummary extends StatelessWidget {
 }
 
 class _SpecChip extends StatelessWidget {
-  const _SpecChip({
-    required this.icon,
-    required this.label,
-  });
+  const _SpecChip({required this.icon, required this.label});
 
   final IconData icon;
   final String label;

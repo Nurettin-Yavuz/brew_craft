@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -41,10 +41,7 @@ class AnalyticsScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(
-                    'İstatistikler',
-                    style: AppTypography.displayLarge,
-                  ),
+                  Text('İstatistikler', style: AppTypography.displayLarge),
                   const SizedBox(height: 6),
                   Text(
                     'Tadım kayıtlarından oluşan kişisel kahve profilin ve demleme ritmin.',
@@ -130,12 +127,7 @@ class _KpiGrid extends StatelessWidget {
           spacing: spacing,
           runSpacing: spacing,
           children: tiles
-              .map(
-                (tile) => SizedBox(
-                  width: itemWidth,
-                  child: tile,
-                ),
-              )
+              .map((tile) => SizedBox(width: itemWidth, child: tile))
               .toList(growable: false),
         );
       },
@@ -203,10 +195,7 @@ class _ConsumptionSummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            'Kümülatif Kahve Hacmi',
-            style: AppTypography.titleLarge,
-          ),
+          Text('Kümülatif Kahve Hacmi', style: AppTypography.titleLarge),
           const SizedBox(height: 14),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -218,54 +207,59 @@ class _ConsumptionSummaryCard extends StatelessWidget {
               return Wrap(
                 spacing: spacing,
                 runSpacing: spacing,
-                children: items.map((item) {
-                  return Container(
-                    width: itemWidth,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceSecondary,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: AppColors.border, width: 0.7),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
+                children: items
+                    .map((item) {
+                      return Container(
+                        width: itemWidth,
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceSecondary,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: AppColors.border,
+                            width: 0.7,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(item.icon, size: 15, color: item.color),
-                            const SizedBox(width: 6),
-                            Expanded(
+                            Row(
+                              children: [
+                                Icon(item.icon, size: 15, color: item.color),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Text(
+                                    item.label,
+                                    style: AppTypography.bodyMedium.copyWith(
+                                      fontSize: 12,
+                                      color: AppColors.muted,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
                               child: Text(
-                                item.label,
-                                style: AppTypography.bodyMedium.copyWith(
-                                  fontSize: 12,
-                                  color: AppColors.muted,
+                                item.value,
+                                style: AppTypography.titleLarge.copyWith(
+                                  fontFeatures: const <FontFeature>[
+                                    FontFeature.tabularFigures(),
+                                  ],
                                 ),
                                 maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            item.value,
-                            style: AppTypography.titleLarge.copyWith(
-                              fontFeatures: const <FontFeature>[
-                                FontFeature.tabularFigures(),
-                              ],
-                            ),
-                            maxLines: 1,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }).toList(growable: false),
+                      );
+                    })
+                    .toList(growable: false),
               );
             },
           ),
@@ -296,10 +290,7 @@ class _FlavorProfileCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            'Ortalama Lezzet Dengesi',
-            style: AppTypography.titleLarge,
-          ),
+          Text('Ortalama Lezzet Dengesi', style: AppTypography.titleLarge),
           const SizedBox(height: 12),
           LayoutBuilder(
             builder: (context, constraints) {
@@ -308,10 +299,7 @@ class _FlavorProfileCard extends StatelessWidget {
                   .clamp(180.0, 240.0);
 
               return Center(
-                child: FlavorRadarChart(
-                  values: flavorMap,
-                  size: chartSize,
-                ),
+                child: FlavorRadarChart(values: flavorMap, size: chartSize),
               );
             },
           ),
@@ -319,30 +307,32 @@ class _FlavorProfileCard extends StatelessWidget {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: flavorMap.entries.map((entry) {
-              return Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceSecondary,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.border, width: 0.7),
-                ),
-                child: Text(
-                  '${entry.key}: ${entry.value.toStringAsFixed(1)}',
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.espresso,
-                    fontFeatures: const <FontFeature>[
-                      FontFeature.tabularFigures(),
-                    ],
-                  ),
-                ),
-              );
-            }).toList(growable: false),
+            children: flavorMap.entries
+                .map((entry) {
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceSecondary,
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.border, width: 0.7),
+                    ),
+                    child: Text(
+                      '${entry.key}: ${entry.value.toStringAsFixed(1)}',
+                      style: AppTypography.bodyMedium.copyWith(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.espresso,
+                        fontFeatures: const <FontFeature>[
+                          FontFeature.tabularFigures(),
+                        ],
+                      ),
+                    ),
+                  );
+                })
+                .toList(growable: false),
           ),
         ],
       ),

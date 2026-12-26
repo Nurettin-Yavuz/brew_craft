@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -71,10 +71,7 @@ class _RoastWaterTipsCardState extends State<RoastWaterTipsCard> {
                       decoration: BoxDecoration(
                         color: AppColors.surfaceSecondary,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: AppColors.border,
-                          width: 0.7,
-                        ),
+                        border: Border.all(color: AppColors.border, width: 0.7),
                       ),
                       child: const Icon(
                         Icons.keyboard_arrow_down_rounded,
@@ -101,71 +98,74 @@ class _RoastWaterTipsCardState extends State<RoastWaterTipsCard> {
                     border: Border.all(color: AppColors.border, width: 0.7),
                   ),
                   child: Row(
-                    children: _RoastLevel.values.map((roast) {
-                      final isSelected = roast == _selectedRoast;
-                      final item = _profileFor(roast);
-                      return Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            if (_selectedRoast == roast) return;
-                            HapticFeedback.selectionClick();
-                            setState(() => _selectedRoast = roast);
-                          },
-                          child: AnimatedContainer(
-                            duration: reduceMotion
-                                ? Duration.zero
-                                : const Duration(milliseconds: 180),
-                            curve: Curves.easeOutCubic,
-                            padding: const EdgeInsets.symmetric(
-                              vertical: 8,
-                              horizontal: 6,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? AppColors.surface
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(9),
-                              border: isSelected
-                                  ? Border.all(
-                                      color: AppColors.border,
-                                      width: 0.7,
-                                    )
-                                  : null,
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: BoxDecoration(
-                                    color: item.dotColor,
-                                    shape: BoxShape.circle,
-                                  ),
+                    children: _RoastLevel.values
+                        .map((roast) {
+                          final isSelected = roast == _selectedRoast;
+                          final item = _profileFor(roast);
+                          return Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                if (_selectedRoast == roast) return;
+                                HapticFeedback.selectionClick();
+                                setState(() => _selectedRoast = roast);
+                              },
+                              child: AnimatedContainer(
+                                duration: reduceMotion
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 180),
+                                curve: Curves.easeOutCubic,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                  horizontal: 6,
                                 ),
-                                const SizedBox(width: 6),
-                                Flexible(
-                                  child: Text(
-                                    item.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.bodyMedium.copyWith(
-                                      fontSize: 12.5,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w600
-                                          : FontWeight.w500,
-                                      color: isSelected
-                                          ? AppColors.espresso
-                                          : AppColors.muted,
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? AppColors.surface
+                                      : Colors.transparent,
+                                  borderRadius: BorderRadius.circular(9),
+                                  border: isSelected
+                                      ? Border.all(
+                                          color: AppColors.border,
+                                          width: 0.7,
+                                        )
+                                      : null,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Container(
+                                      width: 7,
+                                      height: 7,
+                                      decoration: BoxDecoration(
+                                        color: item.dotColor,
+                                        shape: BoxShape.circle,
+                                      ),
                                     ),
-                                  ),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        item.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppTypography.bodyMedium
+                                            .copyWith(
+                                              fontSize: 12.5,
+                                              fontWeight: isSelected
+                                                  ? FontWeight.w600
+                                                  : FontWeight.w500,
+                                              color: isSelected
+                                                  ? AppColors.espresso
+                                                  : AppColors.muted,
+                                            ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
-                      );
-                    }).toList(growable: false),
+                          );
+                        })
+                        .toList(growable: false),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -316,12 +316,7 @@ class _MetricRow extends StatelessWidget {
       children: [
         Icon(icon, size: 17, color: iconColor),
         const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            label,
-            style: AppTypography.labelMedium,
-          ),
-        ),
+        Expanded(child: Text(label, style: AppTypography.labelMedium)),
         const SizedBox(width: 8),
         Flexible(
           child: Text(

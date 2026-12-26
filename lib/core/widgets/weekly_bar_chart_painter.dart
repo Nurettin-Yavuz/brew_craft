@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -67,7 +67,10 @@ class WeeklyBarChartPainter extends CustomPainter {
     final itemCount = math.min(labels.length, counts.length);
     if (itemCount == 0) return;
 
-    final chartHeight = math.max(16.0, size.height - _topPadding - _bottomPadding);
+    final chartHeight = math.max(
+      16.0,
+      size.height - _topPadding - _bottomPadding,
+    );
     final chartBottom = _topPadding + chartHeight;
 
     // 1. Yatay hafif kılavuz çizgileri
@@ -138,8 +141,8 @@ class WeeklyBarChartPainter extends CustomPainter {
         ..color = count == 0
             ? AppColors.surfaceSecondary
             : (isHighlighted
-                ? AppColors.terracotta
-                : AppColors.terracotta.withValues(alpha: 0.32))
+                  ? AppColors.terracotta
+                  : AppColors.terracotta.withValues(alpha: 0.32))
         ..style = PaintingStyle.fill;
 
       canvas.drawRRect(barRRect, barPaint);

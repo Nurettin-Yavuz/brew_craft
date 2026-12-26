@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -37,9 +37,7 @@ class _TastingJournalScreenState extends State<TastingJournalScreen> {
 
   void _openNewTasting() {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => const TastingEditorScreen(),
-      ),
+      MaterialPageRoute<void>(builder: (_) => const TastingEditorScreen()),
     );
   }
 
@@ -119,9 +117,9 @@ class _TastingJournalScreenState extends State<TastingJournalScreen> {
                       TextField(
                         controller: _searchController,
                         onChanged: (value) {
-                          context
-                              .read<TastingJournalCubit>()
-                              .updateSearchQuery(value);
+                          context.read<TastingJournalCubit>().updateSearchQuery(
+                            value,
+                          );
                         },
                         decoration: InputDecoration(
                           hintText: 'Çekirdek, kavurucu veya menşei ara...',
@@ -152,9 +150,9 @@ class _TastingJournalScreenState extends State<TastingJournalScreen> {
                 MethodFilterBar(
                   selectedMethodId: state.selectedMethodId,
                   onSelected: (methodId) {
-                    context
-                        .read<TastingJournalCubit>()
-                        .selectMethodFilter(methodId);
+                    context.read<TastingJournalCubit>().selectMethodFilter(
+                      methodId,
+                    );
                   },
                 ),
                 Padding(
@@ -185,89 +183,92 @@ class _TastingJournalScreenState extends State<TastingJournalScreen> {
                         child: Align(
                           alignment: Alignment.centerRight,
                           child: PopupMenuButton<JournalSortOption>(
-                        initialValue: state.sortOption,
-                        tooltip: 'Sırala',
-                        onSelected: (option) {
-                          context
-                              .read<TastingJournalCubit>()
-                              .setSortOption(option);
-                        },
-                        itemBuilder: (context) => JournalSortOption.values
-                            .map(
-                              (option) => PopupMenuItem<JournalSortOption>(
-                                value: option,
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      option == state.sortOption
-                                          ? Icons.check_rounded
-                                          : Icons.sort_rounded,
-                                      size: 18,
-                                      color: option == state.sortOption
-                                          ? AppColors.terracotta
-                                          : AppColors.muted,
+                            initialValue: state.sortOption,
+                            tooltip: 'Sırala',
+                            onSelected: (option) {
+                              context.read<TastingJournalCubit>().setSortOption(
+                                option,
+                              );
+                            },
+                            itemBuilder: (context) => JournalSortOption.values
+                                .map(
+                                  (option) => PopupMenuItem<JournalSortOption>(
+                                    value: option,
+                                    child: Row(
+                                      children: [
+                                        Icon(
+                                          option == state.sortOption
+                                              ? Icons.check_rounded
+                                              : Icons.sort_rounded,
+                                          size: 18,
+                                          color: option == state.sortOption
+                                              ? AppColors.terracotta
+                                              : AppColors.muted,
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Text(
+                                          option.label,
+                                          style: AppTypography.bodyMedium
+                                              .copyWith(
+                                                fontWeight:
+                                                    option == state.sortOption
+                                                    ? FontWeight.w600
+                                                    : FontWeight.w400,
+                                                color:
+                                                    option == state.sortOption
+                                                    ? AppColors.terracotta
+                                                    : AppColors.espresso,
+                                              ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(width: 10),
-                                    Text(
-                                      option.label,
+                                  ),
+                                )
+                                .toList(growable: false),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.surface,
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: AppColors.border,
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.sort_rounded,
+                                    size: 16,
+                                    color: AppColors.roast,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Flexible(
+                                    child: Text(
+                                      state.sortOption.label,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: AppTypography.bodyMedium.copyWith(
-                                        fontWeight: option == state.sortOption
-                                            ? FontWeight.w600
-                                            : FontWeight.w400,
-                                        color: option == state.sortOption
-                                            ? AppColors.terracotta
-                                            : AppColors.espresso,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.espresso,
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                  const SizedBox(width: 2),
+                                  const Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: 18,
+                                    color: AppColors.muted,
+                                  ),
+                                ],
                               ),
-                            )
-                            .toList(growable: false),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: AppColors.border,
-                              width: 1,
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.sort_rounded,
-                                size: 16,
-                                color: AppColors.roast,
-                              ),
-                              const SizedBox(width: 6),
-                              Flexible(
-                                child: Text(
-                                  state.sortOption.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppTypography.bodyMedium.copyWith(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.espresso,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 2),
-                              const Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                size: 18,
-                                color: AppColors.muted,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
                         ),
                       ),
                     ],
@@ -276,12 +277,12 @@ class _TastingJournalScreenState extends State<TastingJournalScreen> {
                 const SizedBox(height: 8),
                 Expanded(
                   child: switch (state.status) {
-                    JournalStatus.initial || JournalStatus.loading =>
-                      const Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.terracotta,
-                        ),
+                    JournalStatus.initial ||
+                    JournalStatus.loading => const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.terracotta,
                       ),
+                    ),
                     JournalStatus.error => _JournalErrorView(
                       message:
                           state.errorMessage ??
@@ -305,9 +306,9 @@ class _TastingJournalScreenState extends State<TastingJournalScreen> {
                           note: note,
                           onTap: () => _openDetail(note),
                           onToggleFavorite: () {
-                            context
-                                .read<TastingJournalCubit>()
-                                .toggleFavorite(note.id);
+                            context.read<TastingJournalCubit>().toggleFavorite(
+                              note.id,
+                            );
                           },
                         );
                       },
@@ -396,10 +397,7 @@ class _JournalEmptyView extends StatelessWidget {
 }
 
 class _JournalErrorView extends StatelessWidget {
-  const _JournalErrorView({
-    required this.message,
-    required this.onRetry,
-  });
+  const _JournalErrorView({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
@@ -42,15 +42,9 @@ class SurfaceCard extends StatelessWidget {
               borderRadius: radius,
               splashColor: AppColors.terracotta.withValues(alpha: 0.08),
               highlightColor: AppColors.terracotta.withValues(alpha: 0.04),
-              child: Padding(
-                padding: effectivePadding,
-                child: child,
-              ),
+              child: Padding(padding: effectivePadding, child: child),
             )
-          : Padding(
-              padding: effectivePadding,
-              child: child,
-            ),
+          : Padding(padding: effectivePadding, child: child),
     );
   }
 }

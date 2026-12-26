@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 
@@ -105,7 +105,8 @@ class BrewRingPainter extends CustomPainter {
           if (fraction <= 0) continue;
 
           if (i > 0) {
-            final angle = _startAngle + (accumulated / totalFraction) * 2 * math.pi;
+            final angle =
+                _startAngle + (accumulated / totalFraction) * 2 * math.pi;
             final isActiveBoundary = i == activeStepIndex;
             final tickPaint = Paint()
               ..color = isActiveBoundary

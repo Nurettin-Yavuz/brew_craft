@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_typography.dart';
@@ -31,10 +31,7 @@ class FlavorRadarChart extends StatelessWidget {
       height: size,
       child: RepaintBoundary(
         child: CustomPaint(
-          painter: FlavorRadarPainter(
-            values: values,
-            accentColor: accentColor,
-          ),
+          painter: FlavorRadarPainter(values: values, accentColor: accentColor),
         ),
       ),
     );

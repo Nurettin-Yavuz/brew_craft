@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -75,25 +75,27 @@ class _ExtractionCompassCardState extends State<ExtractionCompassCard> {
               return Wrap(
                 spacing: spacing,
                 runSpacing: spacing,
-                children: _TasteIssue.values.map((issue) {
-                  final item = _diagnosisFor(issue);
-                  final isSelected = issue == _selectedIssue;
+                children: _TasteIssue.values
+                    .map((issue) {
+                      final item = _diagnosisFor(issue);
+                      final isSelected = issue == _selectedIssue;
 
-                  return SizedBox(
-                    width: itemWidth,
-                    child: _TasteChip(
-                      label: item.tasteLabel,
-                      accentColor: item.accentColor,
-                      isSelected: isSelected,
-                      reduceMotion: reduceMotion,
-                      onTap: () {
-                        if (_selectedIssue == issue) return;
-                        HapticFeedback.selectionClick();
-                        setState(() => _selectedIssue = issue);
-                      },
-                    ),
-                  );
-                }).toList(growable: false),
+                      return SizedBox(
+                        width: itemWidth,
+                        child: _TasteChip(
+                          label: item.tasteLabel,
+                          accentColor: item.accentColor,
+                          isSelected: isSelected,
+                          reduceMotion: reduceMotion,
+                          onTap: () {
+                            if (_selectedIssue == issue) return;
+                            HapticFeedback.selectionClick();
+                            setState(() => _selectedIssue = issue);
+                          },
+                        ),
+                      );
+                    })
+                    .toList(growable: false),
               );
             },
           ),
@@ -157,10 +159,7 @@ class _ExtractionCompassCardState extends State<ExtractionCompassCard> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  diagnosis.causeSummary,
-                  style: AppTypography.bodyMedium,
-                ),
+                Text(diagnosis.causeSummary, style: AppTypography.bodyMedium),
                 const SizedBox(height: 14),
                 _ActionRow(
                   badgeLabel: 'ÖĞÜTÜM',
@@ -204,19 +203,18 @@ class _ExtractionCompassCardState extends State<ExtractionCompassCard> {
         return const _CompassDiagnosis(
           tasteLabel: 'Ekşi / Keskin',
           causeTitle: 'Eksik Ekstraksiyon',
-          causeSummary:
-              'Su, kahvedeki tatlı ve dengeli bileşenleri yeterince çözemeden akışı tamamlamış.',
+          causeSummary: 'Su, kahvedeki tatlı ve dengeli bileşenleri yeterince çözemeden akışı tamamlamış.',
           accentColor: AppColors.amber,
           grindAction: 'Öğütümü 1–2 kademe daha incelt; temas süresini uzat.',
           tempAction: 'Su sıcaklığını 2–3 °C artır (ör. 92 °C → 95 °C).',
-          ratioAction: 'Daha uzun demleme için su oranını hafifçe artır (1:16).',
+          ratioAction:
+              'Daha uzun demleme için su oranını hafifçe artır (1:16).',
         );
       case _TasteIssue.bitter:
         return const _CompassDiagnosis(
           tasteLabel: 'Acı / Buruk',
           causeTitle: 'Aşırı Ekstraksiyon',
-          causeSummary:
-              'Kahve yatağı gerektiğinden fazla çözünmüş; acı ve kurutucu bileşenler öne çıkmış.',
+          causeSummary: 'Kahve yatağı gerektiğinden fazla çözünmüş; acı ve kurutucu bileşenler öne çıkmış.',
           accentColor: AppColors.danger,
           grindAction: 'Öğütümü 1–2 kademe kalınlaştır; akışı hızlandır.',
           tempAction: 'Su sıcaklığını 2–3 °C düşür (ör. 93 °C → 90 °C).',
@@ -226,8 +224,7 @@ class _ExtractionCompassCardState extends State<ExtractionCompassCard> {
         return const _CompassDiagnosis(
           tasteLabel: 'Sulu / Zayıf',
           causeTitle: 'Düşük Konsantrasyon',
-          causeSummary:
-              'Çözünen kahve katıları su miktarına göre az kalmış; gövde zayıf hissediliyor.',
+          causeSummary: 'Çözünen kahve katıları su miktarına göre az kalmış; gövde zayıf hissediliyor.',
           accentColor: AppColors.terracotta,
           grindAction: 'Öğütümü hafifçe inceltip gövdeyi destekle.',
           tempAction: 'Sıcaklığı koru; ön demlemeyi (bloom) eksiksiz yap.',
@@ -237,12 +234,12 @@ class _ExtractionCompassCardState extends State<ExtractionCompassCard> {
         return const _CompassDiagnosis(
           tasteLabel: 'Çok Yoğun / Ağır',
           causeTitle: 'Yüksek Konsantrasyon',
-          causeSummary:
-              'Birim su başına çözünen kahve miktarı yüksek; aroma katmanları baskılanmış.',
+          causeSummary: 'Birim su başına çözünen kahve miktarı yüksek; aroma katmanları baskılanmış.',
           accentColor: AppColors.sage,
           grindAction: 'Öğütümü hafifçe kalınlaştırarak berraklık kazandır.',
           tempAction: 'Sıcaklığı 1–2 °C düşürüp tatlılığı yumuşat.',
-          ratioAction: 'Su oranını yükselt veya kahve gramajını azalt (1:15 → 1:17).',
+          ratioAction:
+              'Su oranını yükselt veya kahve gramajını azalt (1:15 → 1:17).',
         );
     }
   }

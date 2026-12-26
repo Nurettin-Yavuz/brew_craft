@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -45,7 +45,8 @@ class BrewStepTimeline extends StatelessWidget {
         );
         final cumulativeWaterMl = (totalWaterMl * cumulativeFraction).round();
 
-        final bool stepDone = isCompleted ||
+        final bool stepDone =
+            isCompleted ||
             (activeStepIndex != null && index < activeStepIndex!);
         final bool stepActive =
             !isCompleted && activeStepIndex != null && index == activeStepIndex;
@@ -108,8 +109,8 @@ class _TimelineStepTile extends StatelessWidget {
                     color: isDone
                         ? AppColors.sageSoft
                         : (isActive
-                            ? AppColors.terracotta
-                            : AppColors.surfaceSecondary),
+                              ? AppColors.terracotta
+                              : AppColors.surfaceSecondary),
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: accentColor,
@@ -164,8 +165,8 @@ class _TimelineStepTile extends StatelessWidget {
                   color: isActive
                       ? AppColors.terracotta
                       : (isDone
-                          ? AppColors.sage.withValues(alpha: 0.4)
-                          : AppColors.border),
+                            ? AppColors.sage.withValues(alpha: 0.4)
+                            : AppColors.border),
                   width: isActive ? 1.2 : 0.8,
                 ),
               ),

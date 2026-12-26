@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -8,10 +8,7 @@ import '../../models/analytics_summary_model.dart';
 
 /// [WeeklyBarChart] kullanarak son 7 günlük demleme aktivitesini sunan kart.
 class WeeklyActivityCard extends StatelessWidget {
-  const WeeklyActivityCard({
-    super.key,
-    required this.activities,
-  });
+  const WeeklyActivityCard({super.key, required this.activities});
 
   final List<DailyActivity> activities;
 
@@ -85,11 +82,7 @@ class WeeklyActivityCard extends StatelessWidget {
               ),
             )
           else
-            WeeklyBarChart(
-              labels: labels,
-              counts: counts,
-              height: 168,
-            ),
+            WeeklyBarChart(labels: labels, counts: counts, height: 168),
         ],
       ),
     );

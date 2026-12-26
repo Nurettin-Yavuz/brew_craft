@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -126,10 +126,7 @@ class TastingNoteCard extends StatelessWidget {
               children: [
                 for (final tag in visibleTags) _FlavorTagPill(label: tag),
                 if (overflowTagCount > 0)
-                  _FlavorTagPill(
-                    label: '+$overflowTagCount',
-                    isOverflow: true,
-                  ),
+                  _FlavorTagPill(label: '+$overflowTagCount', isOverflow: true),
               ],
             ),
           ],
@@ -137,9 +134,7 @@ class TastingNoteCard extends StatelessWidget {
             const SizedBox(height: 10),
             Text(
               note.notes.trim(),
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.roast,
-              ),
+              style: AppTypography.bodyMedium.copyWith(color: AppColors.roast),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -151,10 +146,7 @@ class TastingNoteCard extends StatelessWidget {
 }
 
 class _FlavorTagPill extends StatelessWidget {
-  const _FlavorTagPill({
-    required this.label,
-    this.isOverflow = false,
-  });
+  const _FlavorTagPill({required this.label, this.isOverflow = false});
 
   final String label;
   final bool isOverflow;
@@ -204,11 +196,7 @@ class _RatingBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
-            Icons.star_rounded,
-            size: 16,
-            color: AppColors.amber,
-          ),
+          const Icon(Icons.star_rounded, size: 16, color: AppColors.amber),
           const SizedBox(width: 3),
           Text(
             rating.toStringAsFixed(1),

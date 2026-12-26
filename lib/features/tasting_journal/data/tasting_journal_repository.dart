@@ -8,8 +8,7 @@ import 'tasting_seed_data.dart';
 
 /// Tadim kayitlarini [SharedPreferences] uzerinde JSON olarak kalici kilan depo.
 final class TastingJournalRepository {
-  TastingJournalRepository({SharedPreferences? sharedPreferences})
-    : _sharedPreferences = sharedPreferences;
+  TastingJournalRepository({this._sharedPreferences});
 
   static const String notesStorageKey = 'brew_craft_tasting_notes_v1';
   static const String seededStorageKey = 'brew_craft_seeded_v1';

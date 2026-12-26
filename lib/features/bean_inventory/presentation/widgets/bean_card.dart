@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -255,10 +255,7 @@ class _FreshnessBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: color.withValues(alpha: 0.35),
-          width: 0.7,
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 0.7),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -266,10 +263,7 @@ class _FreshnessBadge extends StatelessWidget {
           Container(
             width: 7,
             height: 7,
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
           Text(
@@ -278,9 +272,7 @@ class _FreshnessBadge extends StatelessWidget {
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: color,
-              fontFeatures: const <FontFeature>[
-                FontFeature.tabularFigures(),
-              ],
+              fontFeatures: const <FontFeature>[FontFeature.tabularFigures()],
             ),
           ),
         ],
@@ -307,10 +299,7 @@ class _StatusBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: color.withValues(alpha: 0.3),
-          width: 0.7,
-        ),
+        border: Border.all(color: color.withValues(alpha: 0.3), width: 0.7),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

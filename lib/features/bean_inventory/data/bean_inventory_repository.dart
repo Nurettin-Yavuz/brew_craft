@@ -8,8 +8,7 @@ import 'bean_seed_data.dart';
 
 /// Cekirdek kileri kayitlarini [SharedPreferences] uzerinde JSON olarak saklayan depo.
 final class BeanInventoryRepository {
-  BeanInventoryRepository({SharedPreferences? sharedPreferences})
-    : _sharedPreferences = sharedPreferences;
+  BeanInventoryRepository({this._sharedPreferences});
 
   static const String beansStorageKey = 'brew_craft_beans_v1';
   static const String seededStorageKey = 'brew_craft_beans_seeded_v1';

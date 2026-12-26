@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -11,10 +11,7 @@ import '../../models/coffee_bean_model.dart';
 
 /// Yeni çekirdek paketi ekleme ve mevcut paketi düzenleme ekranı.
 class BeanEditorScreen extends StatefulWidget {
-  const BeanEditorScreen({
-    super.key,
-    this.initialBean,
-  });
+  const BeanEditorScreen({super.key, this.initialBean});
 
   final CoffeeBeanModel? initialBean;
 
@@ -245,30 +242,33 @@ class _BeanEditorScreenState extends State<BeanEditorScreen> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: RoastLevel.values.map((level) {
-                    final selected = level == _roastLevel;
-                    return ChoiceChip(
-                      label: Text(level.label),
-                      selected: selected,
-                      onSelected: (_) => setState(() => _roastLevel = level),
-                      selectedColor: AppColors.terracottaSoft,
-                      backgroundColor: AppColors.surface,
-                      side: BorderSide(
-                        color: selected
-                            ? AppColors.terracotta
-                            : AppColors.border,
-                        width: 0.9,
-                      ),
-                      labelStyle: AppTypography.bodyMedium.copyWith(
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                        color: selected
-                            ? AppColors.terracotta
-                            : AppColors.roast,
-                      ),
-                    );
-                  }).toList(growable: false),
+                  children: RoastLevel.values
+                      .map((level) {
+                        final selected = level == _roastLevel;
+                        return ChoiceChip(
+                          label: Text(level.label),
+                          selected: selected,
+                          onSelected: (_) =>
+                              setState(() => _roastLevel = level),
+                          selectedColor: AppColors.terracottaSoft,
+                          backgroundColor: AppColors.surface,
+                          side: BorderSide(
+                            color: selected
+                                ? AppColors.terracotta
+                                : AppColors.border,
+                            width: 0.9,
+                          ),
+                          labelStyle: AppTypography.bodyMedium.copyWith(
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                            color: selected
+                                ? AppColors.terracotta
+                                : AppColors.roast,
+                          ),
+                        );
+                      })
+                      .toList(growable: false),
                 ),
                 const SizedBox(height: 20),
                 Text(
@@ -281,31 +281,33 @@ class _BeanEditorScreenState extends State<BeanEditorScreen> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: ProcessMethod.values.map((method) {
-                    final selected = method == _processMethod;
-                    return ChoiceChip(
-                      label: Text(method.label),
-                      selected: selected,
-                      onSelected: (_) =>
-                          setState(() => _processMethod = method),
-                      selectedColor: AppColors.terracottaSoft,
-                      backgroundColor: AppColors.surface,
-                      side: BorderSide(
-                        color: selected
-                            ? AppColors.terracotta
-                            : AppColors.border,
-                        width: 0.9,
-                      ),
-                      labelStyle: AppTypography.bodyMedium.copyWith(
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w500,
-                        color: selected
-                            ? AppColors.terracotta
-                            : AppColors.roast,
-                      ),
-                    );
-                  }).toList(growable: false),
+                  children: ProcessMethod.values
+                      .map((method) {
+                        final selected = method == _processMethod;
+                        return ChoiceChip(
+                          label: Text(method.label),
+                          selected: selected,
+                          onSelected: (_) =>
+                              setState(() => _processMethod = method),
+                          selectedColor: AppColors.terracottaSoft,
+                          backgroundColor: AppColors.surface,
+                          side: BorderSide(
+                            color: selected
+                                ? AppColors.terracotta
+                                : AppColors.border,
+                            width: 0.9,
+                          ),
+                          labelStyle: AppTypography.bodyMedium.copyWith(
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                            color: selected
+                                ? AppColors.terracotta
+                                : AppColors.roast,
+                          ),
+                        );
+                      })
+                      .toList(growable: false),
                 ),
                 const SizedBox(height: 20),
                 Text(
@@ -413,35 +415,37 @@ class _BeanEditorScreenState extends State<BeanEditorScreen> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: TastingNoteModel.availableFlavorTags.map((tag) {
-                    final selected = _selectedNotes.contains(tag);
-                    return FilterChip(
-                      label: Text(tag),
-                      selected: selected,
-                      onSelected: (isSelected) {
-                        setState(() {
-                          if (isSelected) {
-                            _selectedNotes.add(tag);
-                          } else {
-                            _selectedNotes.remove(tag);
-                          }
-                        });
-                      },
-                      selectedColor: AppColors.sageSoft,
-                      checkmarkColor: AppColors.sage,
-                      backgroundColor: AppColors.surface,
-                      side: BorderSide(
-                        color: selected ? AppColors.sage : AppColors.border,
-                        width: 0.9,
-                      ),
-                      labelStyle: AppTypography.bodyMedium.copyWith(
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                        color: selected ? AppColors.sage : AppColors.roast,
-                      ),
-                    );
-                  }).toList(growable: false),
+                  children: TastingNoteModel.availableFlavorTags
+                      .map((tag) {
+                        final selected = _selectedNotes.contains(tag);
+                        return FilterChip(
+                          label: Text(tag),
+                          selected: selected,
+                          onSelected: (isSelected) {
+                            setState(() {
+                              if (isSelected) {
+                                _selectedNotes.add(tag);
+                              } else {
+                                _selectedNotes.remove(tag);
+                              }
+                            });
+                          },
+                          selectedColor: AppColors.sageSoft,
+                          checkmarkColor: AppColors.sage,
+                          backgroundColor: AppColors.surface,
+                          side: BorderSide(
+                            color: selected ? AppColors.sage : AppColors.border,
+                            width: 0.9,
+                          ),
+                          labelStyle: AppTypography.bodyMedium.copyWith(
+                            fontWeight: selected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                            color: selected ? AppColors.sage : AppColors.roast,
+                          ),
+                        );
+                      })
+                      .toList(growable: false),
                 ),
                 const SizedBox(height: 28),
                 SizedBox(

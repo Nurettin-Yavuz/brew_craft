@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
 import 'app_typography.dart';
@@ -163,9 +163,7 @@ abstract final class AppTheme {
         selectedColor: AppColors.terracottaSoft,
         disabledColor: AppColors.surfaceSecondary,
         side: const BorderSide(color: AppColors.border, width: 1),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         labelStyle: AppTypography.bodyMedium.copyWith(
           fontWeight: FontWeight.w500,
           color: AppColors.espresso,
